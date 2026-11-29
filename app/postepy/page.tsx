@@ -75,7 +75,7 @@ export default function MojePostepyPage() {
           notesCountRes
         ] = await Promise.all([
           supabase.from("profiles").select("essay_credits, read_notes").eq("id", userId).single(), // <--- dodano read_notes
-          supabase.from("personal_notes").select("id", { count: "exact", head: true }),
+          supabase.from("personal_notes").select("id", { count: "exact", head: true }).eq("user_id", userId),
           supabase.from("essay_evaluations").select("score").eq("user_id", userId),
           supabase.from("flashcards").select("id, era, note_slug, front, back"),
           supabase.from("flashcard_progress").select("flashcard_id, status").eq("user_id", userId),
@@ -214,243 +214,326 @@ export default function MojePostepyPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#14100e] text-stone-200 flex flex-col items-center justify-center p-8">
-        <div className="text-4xl animate-bounce mb-4">📈</div>
-        <p className="text-sm tracking-widest font-semibold text-stone-400">
-          Analizowanie Twoich postępów nauki...
-        </p>
+      <div
+        data-theme={cozyTheme}
+        className="min-h-dvh bg-[var(--bg)] text-[var(--text-muted)] flex items-center justify-center p-8"
+      >
+        <p className="text-base font-serif italic">Analizowanie Twoich postępów nauki...</p>
       </div>
     );
   }
 
-  return (
-    <div className={`min-h-screen flex flex-col transition-colors duration-500 ${currentTheme.bg} text-stone-200 font-sans`}>
-      
-      <header className={`border-b ${currentTheme.cardBorder} px-4 sm:px-6 py-3.5 flex flex-col md:flex-row items-center justify-between gap-4 md:gap-0 backdrop-blur-md sticky top-0 z-40 transition-colors duration-500`}>
-        <div className="flex w-full md:w-auto items-center justify-between md:justify-start gap-4">
-          <button onClick={() => { playSound("click"); router.push("/"); }} className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl border ${currentTheme.btnBorder} ${currentTheme.cardBg} hover:scale-105 active:scale-95 transition-all text-xs font-medium ${currentTheme.subText} hover:text-stone-100`}>
-            ← Wróć do kącika
-          </button>
-        </div>
+  const epochGroups = [
+    { label: "Starożytność i Średniowiecze", value: starozytnoscProgress },
+    { label: "Renesans, Barok i Oświecenie", value: renesansProgress },
+    { label: "Romantyzm i Pozytywizm (Lektury kluczowe)", value: romantyzmProgress },
+    { label: "Współczesność i Międzywojenne", value: wspolczesnoscProgress },
+  ];
 
-        <div className="hidden md:flex flex-col items-center select-none">
-          <div className="flex items-center gap-2">
-            <span className="text-2xl">📈</span>
-            <h1 className="text-xl font-semibold tracking-wide bg-gradient-to-r from-amber-200 via-orange-300 to-amber-100 bg-clip-text text-transparent drop-shadow-sm">
+  return (
+    <div
+      data-theme={cozyTheme}
+      className="relative min-h-dvh flex flex-col transition-colors duration-300 bg-[var(--bg)] text-[var(--text)] font-sans overflow-x-clip"
+    >
+      <div className="lofi-vignette" aria-hidden="true" />
+      <div className="lofi-grain" aria-hidden="true" />
+
+      <div className="relative z-10 flex flex-col min-h-dvh">
+        <header className="sticky top-0 z-40 border-b border-[var(--border)]/60 bg-[var(--bg)]/95 backdrop-blur-md shadow-[0_6px_24px_rgba(10,7,5,0.35)] transition-colors duration-300">
+          <div className="max-w-[1360px] mx-auto w-full px-4 sm:px-6 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div className="flex w-full md:w-auto items-center justify-between md:justify-start gap-3">
+              <button
+                onClick={() => {
+                  playSound("click");
+                  router.push("/");
+                }}
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--border)]/70 hover:border-[var(--accent)]/40 active:scale-[0.98] transition-all duration-200 text-[13px] font-medium text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+              >
+                ← Wróć do kącika
+              </button>
+
+              <h1 className="md:hidden text-lg font-serif font-medium text-[var(--text)]">
+                Moje Postępy
+              </h1>
+            </div>
+
+            <h1 className="hidden md:block text-xl font-serif font-medium tracking-tight text-[var(--text)] select-none">
               Moje Postępy i Statystyki
             </h1>
-          </div>
-        </div>
 
-        <div className="flex w-full md:w-auto items-center justify-between md:justify-end gap-3 sm:gap-4 border-t md:border-t-0 border-stone-800/40 pt-3 md:pt-0">
-          <div className={`flex items-center gap-3 sm:gap-4 px-4 py-2 sm:px-5 sm:py-2.5 rounded-2xl border ${currentTheme.btnBorder} ${currentTheme.cardBg} transition-all select-none shadow-md`}>
-            <button type="button" onClick={handlePrevTrack} className="text-stone-400 hover:text-amber-400 p-1 rounded-xl hover:bg-stone-800/40 transition-colors">
-              <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0019 16V8a1 1 0 00-1.6-.8l-5.334 4zM4.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0011 16V8a1 1 0 00-1.6-.8l-5.334 4z" /></svg>
-            </button>
-            <button type="button" onClick={toggleLofi} className="flex items-center gap-1.5 sm:gap-2 px-3 py-1 sm:px-4 sm:py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-500 hover:text-amber-400 border border-amber-500/20 transition-all font-semibold text-xs active:scale-95">
-              {lofiActive ? (
-                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-              ) : (
-                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 001.555-.832l3.197-2.132a1 1 0 000-1.664z" /><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" /></svg>
-              )}
-              <span className="hidden md:inline text-[10px] sm:text-xs tracking-wide">{lofiTracks[currentTrackIndex].name}</span>
-            </button>
-            <button type="button" onClick={handleNextTrack} className="text-stone-400 hover:text-amber-400 p-1 rounded-xl hover:bg-stone-800/40 transition-colors">
-              <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M11.934 12.8a1 1 0 000-1.6l-5.334-4A1 1 0 005 8v8a1 1 0 001.6.8l5.334-4zM19.934 12.8a1 1 0 000-1.6l-5.334-4A1 1 0 0013 8v8a1 1 0 001.6.8l5.334-4z" /></svg>
-            </button>
-            <div className="hidden sm:flex items-center gap-2 sm:gap-2.5 ml-1 border-l border-stone-800/80 pl-2 sm:pl-3">
-              <svg className="w-4 h-4 sm:w-5 sm:h-5 text-stone-500" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 12H3a1 1 0 01-1-1V9a1 1 0 011-1h1.586l3.707-3.707a1 1 0 011.09-.217z" clipRule="evenodd" /></svg>
-              <input type="range" min="0" max="1" step="0.05" value={lofiVolume} onChange={(e) => handleVolumeChange(parseFloat(e.target.value))} className="w-14 sm:w-16 md:w-20 h-1 bg-stone-850 rounded-lg appearance-none cursor-pointer accent-amber-500 focus:outline-none" style={{ WebkitAppearance: "none" }} />
+            {/* Vinyl Lo-Fi widget spójny z głównym nagłówkiem */}
+            <div className="flex items-center gap-1.5 pl-2 pr-2.5 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--border)]/65 shadow-sm select-none">
+              <svg
+                className={`w-6 h-6 shrink-0 ${lofiActive ? "vinyl-spinning" : ""}`}
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10.5" fill="#181411" stroke="var(--border)" strokeWidth="1" />
+                <circle cx="12" cy="12" r="7.5" stroke="var(--text-muted)" strokeOpacity="0.22" strokeWidth="0.75" />
+                <circle cx="12" cy="12" r="5" stroke="var(--text-muted)" strokeOpacity="0.18" strokeWidth="0.75" />
+                <circle cx="12" cy="12" r="3.2" fill="var(--accent)" />
+                <circle cx="12" cy="12" r="1" fill="#1c1815" />
+              </svg>
+
+              <button
+                type="button"
+                onClick={handlePrevTrack}
+                className="text-[var(--text-muted)] hover:text-[var(--text)] p-1 rounded-full active:scale-[0.95] transition-colors duration-200 cursor-pointer"
+                title="Poprzedni utwór"
+                aria-label="Poprzedni utwór"
+              >
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
+                </svg>
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleLofi}
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full transition-all duration-200 active:scale-[0.98] text-[13px] font-medium cursor-pointer ${
+                  lofiActive
+                    ? "bg-[var(--accent-soft)] text-[var(--accent)]"
+                    : "text-[var(--text)] hover:bg-[var(--surface-2)]"
+                }`}
+                aria-label={lofiActive ? "Wstrzymaj muzykę lofi" : "Odtwórz muzykę lofi"}
+              >
+                {lofiActive ? (
+                  <svg className="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="6" y="5" width="4" height="14" rx="1" />
+                    <rect x="14" y="5" width="4" height="14" rx="1" />
+                  </svg>
+                ) : (
+                  <svg className="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M8 5.14v14l11-7-11-7z" />
+                  </svg>
+                )}
+                <span className="truncate max-w-[100px] md:max-w-[130px]">
+                  {lofiTracks[currentTrackIndex].name}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleNextTrack}
+                className="text-[var(--text-muted)] hover:text-[var(--text)] p-1 rounded-full active:scale-[0.95] transition-colors duration-200 cursor-pointer"
+                title="Następny utwór"
+                aria-label="Następny utwór"
+              >
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
+                </svg>
+              </button>
+
+              <div className="hidden sm:flex items-center ml-1 border-l border-[var(--border)]/70 pl-2">
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.05"
+                  value={lofiVolume}
+                  onChange={(e) => handleVolumeChange(parseFloat(e.target.value))}
+                  aria-label="Głośność muzyki w tle"
+                  className="w-14 h-1 rounded-full cursor-pointer accent-[var(--accent)]"
+                />
+              </div>
             </div>
           </div>
-        </div>
-      </header>
+        </header>
 
-      <main className="max-w-5xl mx-auto w-full p-6 flex flex-col gap-6 flex-1 select-none animate-slide-in">
-        
-       {/* PIĘĆ DYNAMICZNYCH KAFELKÓW STATYSTYK */}
-        <div className="flex flex-col gap-3 w-full">
-          <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 w-full">
-            
-            <CozyGlowCard currentTheme={currentTheme} className="p-5 flex flex-col items-center justify-center text-center gap-2">
-              <div className="text-xl sm:text-2xl">📚</div>
-              <div className="text-xl sm:text-2xl font-black font-mono text-stone-100 leading-normal flex items-baseline gap-1">
-                <span className="text-emerald-400">{readNotesCount}</span> 
-                <span className="text-[13px] font-sans font-medium text-stone-500">/ {totalNotesCount}</span>
-              </div>
-              <div className="text-[10px] uppercase tracking-wider text-stone-500 font-extrabold leading-normal">Przeczytane Notatki</div>
-            </CozyGlowCard>
+        <main className="max-w-5xl mx-auto w-full px-4 sm:px-6 py-7 flex flex-col gap-6 flex-1">
+          {/* PIĘĆ KAFELKÓW STATYSTYK */}
+          <div className="flex flex-col gap-3 w-full">
+            <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4 w-full">
+              <CozyGlowCard currentTheme={currentTheme} className="p-5 rounded-[20px] flex flex-col items-center justify-center text-center gap-1.5">
+                <div className="text-3xl font-serif font-medium tabular-nums text-[var(--text)] leading-none flex items-baseline gap-1">
+                  <span className="text-[var(--accent-2)]">{readNotesCount}</span>
+                  <span className="text-[14px] font-sans text-[var(--text-muted)]">/ {totalNotesCount}</span>
+                </div>
+                <div className="text-[13px] text-[var(--text-muted)] mt-1">Przeczytane notatki</div>
+              </CozyGlowCard>
 
-           <CozyGlowCard currentTheme={currentTheme} className="p-5 flex flex-col items-center justify-center text-center gap-2">
-              <div className="text-xl sm:text-2xl">⭐</div>
-              <div className="text-xl sm:text-2xl font-black font-mono text-stone-100 leading-normal flex items-baseline gap-1">
-                <span>{quotesCount}</span> 
-                <span className="text-[13px] font-sans font-medium text-stone-500">/ 100</span>
-              </div>
-              <div className="text-[10px] uppercase tracking-wider text-stone-500 font-extrabold leading-normal">Zapisane cytaty</div>
-            </CozyGlowCard>
+              <CozyGlowCard currentTheme={currentTheme} className="p-5 rounded-[22px] flex flex-col items-center justify-center text-center gap-1.5">
+                <div className="text-3xl font-serif font-medium tabular-nums text-[var(--text)] leading-none flex items-baseline gap-1">
+                  <span>{quotesCount}</span>
+                  <span className="text-[14px] font-sans text-[var(--text-muted)]">/ 100</span>
+                </div>
+                <div className="text-[13px] text-[var(--text-muted)] mt-1">Zapisane cytaty</div>
+              </CozyGlowCard>
 
-            
-            <CozyGlowCard currentTheme={currentTheme} className="p-5 flex flex-col items-center justify-center text-center gap-2">
-              <div className="text-xl sm:text-2xl">🪙</div>
-              <div className="text-xl sm:text-2xl font-black font-mono text-stone-100 leading-normal">{credits}</div>
-              <div className="text-[10px] uppercase tracking-wider text-stone-500 font-extrabold leading-normal">Kredyty AI</div>
-            </CozyGlowCard>
+              <CozyGlowCard currentTheme={currentTheme} className="p-5 rounded-[20px] flex flex-col items-center justify-center text-center gap-1.5">
+                <div className="text-3xl font-serif font-medium tabular-nums text-[var(--accent)] leading-none">
+                  {credits}
+                </div>
+                <div className="text-[13px] text-[var(--text-muted)] mt-1">Kredyty AI</div>
+              </CozyGlowCard>
 
-            <CozyGlowCard currentTheme={currentTheme} className="p-5 flex flex-col items-center justify-center text-center gap-2">
-              <div className="text-xl sm:text-2xl">✍️</div>
-              <div className="text-xl sm:text-2xl font-black font-mono text-stone-100 leading-normal">{essaysCount}</div>
-              <div className="text-[10px] uppercase tracking-wider text-stone-500 font-extrabold leading-normal">Ocenione rozprawki</div>
-            </CozyGlowCard>
+              <CozyGlowCard currentTheme={currentTheme} className="p-5 rounded-[22px] flex flex-col items-center justify-center text-center gap-1.5">
+                <div className="text-3xl font-serif font-medium tabular-nums text-[var(--text)] leading-none">
+                  {essaysCount}
+                </div>
+                <div className="text-[13px] text-[var(--text-muted)] mt-1">Ocenione rozprawki</div>
+              </CozyGlowCard>
 
-            <CozyGlowCard currentTheme={currentTheme} className="p-5 flex flex-col items-center justify-center text-center gap-2 md:col-span-1 lg:col-span-1 col-span-2">
-              <div className="text-xl sm:text-2xl">⏱️</div>
-              <div className="text-xl sm:text-2xl font-black font-mono text-stone-100 leading-normal">{studyTime} min</div>
-              <div className="text-[10px] uppercase tracking-wider text-stone-500 font-extrabold leading-normal">Łączny czas nauki</div>
-            </CozyGlowCard>
+              <CozyGlowCard currentTheme={currentTheme} className="p-5 rounded-[20px] flex flex-col items-center justify-center text-center gap-1.5 md:col-span-1 lg:col-span-1 col-span-2">
+                <div className="text-3xl font-serif font-medium tabular-nums text-[var(--text)] leading-none">
+                  {studyTime} <span className="text-base font-sans text-[var(--text-muted)]">min</span>
+                </div>
+                <div className="text-[13px] text-[var(--text-muted)] mt-1">Łączny czas nauki</div>
+              </CozyGlowCard>
+            </div>
 
-          </div>
-
-         {/* DYSKRETNY PRZYPIS INFORMACYJNY */}
-          <div className="flex items-start gap-2 px-2 opacity-80 mt-1">
-            <span className="text-stone-500 text-[11px] mt-0.5 select-none">ℹ️</span>
-            <p className="text-[10px] text-stone-500 leading-relaxed font-sans">
-              <strong className="text-stone-400">Ważne:</strong> Twój <span className="text-stone-400">łączny czas nauki ze stopera</span> zapisywany jest lokalnie w pamięci tej przeglądarki (wyczyszczenie historii przeglądania zresetuje tę jedną statystykę). Przeczytane notatki, fiszki, historia ocen AI i zapisane cytaty są w 100% bezpiecznie zapisywane w chmurze i synchronizowane między Twoimi urządzeniami!
+            {/* Przypis informacyjny */}
+            <p className="text-[13px] text-[var(--text-muted)] leading-[1.65] px-1">
+              <strong className="text-[var(--text)] font-medium">Ważne:</strong> Twój łączny czas nauki ze stopera zapisywany jest lokalnie w pamięci tej przeglądarki (wyczyszczenie historii przeglądania zresetuje tę jedną statystykę). Przeczytane notatki, fiszki, historia ocen AI i zapisane cytaty są bezpiecznie zapisywane w chmurze i synchronizowane między Twoimi urządzeniami.
             </p>
           </div>
-        </div>
 
-        {essaysCount > 0 && (
-          <CozyGlowCard currentTheme={currentTheme} className="p-6 sm:p-8 flex flex-col sm:flex-row items-center justify-between gap-6 shadow-md animate-slide-in">
-            <div className="flex items-center gap-4 text-left">
-              <div className="text-3xl shrink-0">✍️</div>
-              <div>
-                <h4 className="text-xs uppercase tracking-widest text-amber-500 font-bold mb-1">Analiza Pisania Rozprawek AI</h4>
-                <p className="text-xs text-stone-400 leading-relaxed font-sans max-w-md">
+          {essaysCount > 0 && (
+            <CozyGlowCard currentTheme={currentTheme} className="p-6 sm:p-7 rounded-[24px] flex flex-col sm:flex-row sm:items-center justify-between gap-6">
+              <div className="text-left max-w-xl">
+                <h2 className="text-[13px] font-medium text-[var(--accent)] mb-1.5">
+                  Analiza pisania rozprawek AI
+                </h2>
+                <p className="text-[14px] text-[var(--text-muted)] leading-[1.65]">
                   {essayAverage >= 28 ? (
-                    <span>👑 <strong className="text-stone-100 font-semibold">Poziom mistrzowski!</strong> Twoje wypracowania wykraczają merytorycznie poza schematy. Masz świetnie opanowane kryteria CKE i dojrzały język. Jesteś w pełni gotowy!</span>
+                    <span>
+                      <strong className="text-[var(--text)] font-medium">Poziom mistrzowski.</strong> Twoje wypracowania wykraczają merytorycznie poza schematy. Masz świetnie opanowane kryteria CKE i dojrzały język. Jesteś w pełni gotowy!
+                    </span>
                   ) : essayAverage >= 17.5 ? (
-                    <span>🎯 <strong className="text-stone-100 font-semibold">Solidna i stabilna forma!</strong> Wykazujesz się zadowalającą wiedzą merytoryczną. Skup się teraz na eliminacji drobnych błędów językowych i spójności.</span>
+                    <span>
+                      <strong className="text-[var(--text)] font-medium">Solidna i stabilna forma.</strong> Wykazujesz się zadowalającą wiedzą merytoryczną. Skup się teraz na eliminacji drobnych błędów językowych i spójności.
+                    </span>
                   ) : (
-                    <span>☕ <strong className="text-stone-100 font-semibold">Trening czyni mistrza!</strong> Każda napisana i przeanalizowana praca to krok bliżej do sukcesu. Sprawdź szczegółowe uwagi krytyka w historii ocen!</span>
+                    <span>
+                      <strong className="text-[var(--text)] font-medium">Trening czyni mistrza.</strong> Każda napisana i przeanalizowana praca to krok bliżej do sukcesu. Sprawdź szczegółowe uwagi krytyka w historii ocen!
+                    </span>
                   )}
                 </p>
               </div>
+
+              <div className="grid grid-cols-3 gap-2.5 shrink-0 text-center">
+                <div className="flip-tile px-4 py-3">
+                  <span className="block text-2xl font-serif font-medium tabular-nums text-[var(--text)] leading-tight">
+                    {essaysCount}
+                  </span>
+                  <span className="text-[13px] text-[var(--text-muted)] mt-1 block">Napisane</span>
+                </div>
+                <div className="flip-tile px-4 py-3">
+                  <span className="block text-2xl font-serif font-medium tabular-nums text-[var(--accent)] leading-tight">
+                    {essayAverage}
+                    <span className="text-[13px] font-sans text-[var(--text-muted)]"> / 35</span>
+                  </span>
+                  <span className="text-[13px] text-[var(--text-muted)] mt-1 block">Średnia</span>
+                </div>
+                <div className="flip-tile px-4 py-3">
+                  <span className="block text-2xl font-serif font-medium tabular-nums text-[var(--text)] leading-tight">
+                    {essaySuccessRate}%
+                  </span>
+                  <span className="text-[13px] text-[var(--text-muted)] mt-1 block">Skuteczność</span>
+                </div>
+              </div>
+            </CozyGlowCard>
+          )}
+
+          {/* Postęp opanowania epok */}
+          <CozyGlowCard currentTheme={currentTheme} className="p-6 sm:p-7 rounded-[22px] flex flex-col gap-5">
+            <div>
+              <h2 className="text-lg font-serif font-medium text-[var(--text)]">
+                Postęp opanowania epok
+              </h2>
+              <p className="text-[13px] text-[var(--text-muted)] mt-1 leading-[1.65]">
+                Procenty wyliczają się automatycznie na podstawie fiszek, które oznaczyłeś jako „Opanowane” w strefie nauki.
+              </p>
             </div>
 
-            <div className="flex gap-3 sm:gap-4 shrink-0 font-mono text-center select-none">
-              <div className="bg-stone-950/40 px-4 py-2 rounded-xl border border-stone-850">
-                <span className="block text-lg sm:text-xl font-extrabold text-stone-100">{essaysCount}</span>
-                <span className="text-[9px] text-stone-500 uppercase tracking-wider font-sans">Napisane</span>
-              </div>
-              <div className="bg-stone-950/40 px-4 py-2 rounded-xl border border-stone-850">
-                <span className="block text-lg sm:text-xl font-extrabold text-amber-500">
-                  {essayAverage} <span className="text-xs text-stone-500">/ 35</span>
-                </span>
-                <span className="text-[9px] text-stone-500 uppercase tracking-wider font-sans">Średnia</span>
-              </div>
-              <div className="bg-stone-950/40 px-4 py-2 rounded-xl border border-stone-850">
-                <span className="block text-lg sm:text-xl font-extrabold text-stone-100">{essaySuccessRate}%</span>
-                <span className="text-[9px] text-stone-500 uppercase tracking-wider font-sans">Skuteczność</span>
-              </div>
-            </div>
-          </CozyGlowCard>
-        )}
-
-        <CozyGlowCard currentTheme={currentTheme} className="p-6 sm:p-8 flex flex-col gap-6">
-          <div>
-            <h3 className="text-xs uppercase tracking-widest text-amber-500 font-bold">
-              Postęp Opanowania Epok (Na podstawie fiszek)
-            </h3>
-            <p className="text-xs text-stone-400 mt-1 leading-relaxed">
-              Procenty wyliczają się automatycznie na podstawie fiszek, które oznaczyłeś jako „Opanowane” w strefie nauki.
-            </p>
-          </div>
-
-          <div className="flex flex-col gap-4.5">
-            <div className="flex flex-col gap-1.5">
-              <div className="flex justify-between text-xs font-semibold text-stone-300">
-                <span>Starożytność i Średniowiecze</span>
-                <span className="font-mono text-amber-500">{starozytnoscProgress}%</span>
-              </div>
-              <div className="w-full h-2.5 rounded-full bg-stone-950 overflow-hidden border border-stone-900">
-                <div className="h-full bg-gradient-to-r from-amber-500 to-orange-400 rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(245,158,11,0.2)]" style={{ width: `${starozytnoscProgress}%` }} />
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <div className="flex justify-between text-xs font-semibold text-stone-300">
-                <span>Renesans, Barok i Oświecenie</span>
-                <span className="font-mono text-amber-500">{renesansProgress}%</span>
-              </div>
-              <div className="w-full h-2.5 rounded-full bg-stone-950 overflow-hidden border border-stone-900">
-                <div className="h-full bg-gradient-to-r from-amber-500 to-orange-400 rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(245,158,11,0.2)]" style={{ width: `${renesansProgress}%` }} />
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <div className="flex justify-between text-xs font-semibold text-stone-300">
-                <span>Romantyzm i Pozytywizm (Lektury kluczowe)</span>
-                <span className="font-mono text-amber-500">{romantyzmProgress}%</span>
-              </div>
-              <div className="w-full h-2.5 rounded-full bg-stone-950 overflow-hidden border border-stone-900">
-                <div className="h-full bg-gradient-to-r from-amber-500 to-orange-400 rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(245,158,11,0.2)]" style={{ width: `${romantyzmProgress}%` }} />
-              </div>
-            </div>
-
-            <div className="flex flex-col gap-1.5">
-              <div className="flex justify-between text-xs font-semibold text-stone-300">
-                <span>Współczesność i Międzywojenne</span>
-                <span className="font-mono text-amber-500">{wspolczesnoscProgress}%</span>
-              </div>
-              <div className="w-full h-2.5 rounded-full bg-stone-950 overflow-hidden border border-stone-900">
-                <div className="h-full bg-gradient-to-r from-amber-500 to-orange-400 rounded-full transition-all duration-500 shadow-[0_0_10px_rgba(245,158,11,0.2)]" style={{ width: `${wspolczesnoscProgress}%` }} />
-              </div>
-            </div>
-          </div>
-        </CozyGlowCard>
-
-        <CozyGlowCard currentTheme={currentTheme} className="p-6 sm:p-8 flex flex-col gap-4">
-          <div>
-            <h3 className="text-xs uppercase tracking-widest text-emerald-400 font-bold flex items-center gap-2 select-none">
-              <span>🏆</span> Ostatnio Opanowane Fiszki ({masteredFlashcards.length})
-            </h3>
-            <p className="text-xs text-stone-400 mt-1 leading-relaxed">
-              Oto lista pojęć i zagadnień maturalnych, które pomyślnie opanowałeś w strefie szybkich fiszek:
-            </p>
-          </div>
-
-          {masteredFlashcards.length > 0 ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 animate-slide-in">
-              {masteredFlashcards.slice(-4).reverse().map((card) => (
-                <div key={card.id} className="p-4 rounded-xl bg-stone-950/50 border border-stone-900/60 text-left flex flex-col gap-2 transition-all hover:border-emerald-500/20">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[9px] uppercase tracking-widest text-emerald-400 font-extrabold bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-950/20">
-                      📍 {card.category} {card.note_title ? `• ${card.note_title}` : ""}
+            <div className="flex flex-col gap-4">
+              {epochGroups.map((group) => (
+                <div key={group.label} className="flex flex-col gap-2">
+                  <div className="flex justify-between items-baseline text-[14px]">
+                    <span className="text-[var(--text)]">{group.label}</span>
+                    <span className="tabular-nums text-[13px] font-medium text-[var(--accent)]">
+                      {group.value}%
                     </span>
-                    <span className="text-[9px] text-stone-500 font-bold uppercase">Opanowane ✅</span>
                   </div>
-                  <h4 className="text-xs sm:text-sm font-bold text-stone-200 font-serif leading-snug">
-                    {card.question}
-                  </h4>
-                  <p className="text-[11px] text-stone-400 italic leading-relaxed border-l border-stone-800 pl-2.5 font-serif select-text">
-                    {card.answer}
-                  </p>
+                  <div
+                    className="relative w-full h-3 rounded-full overflow-hidden bg-[var(--bg)]/75 border border-[var(--border)] shadow-[inset_0_1px_3px_rgba(8,6,4,0.55)]"
+                    role="progressbar"
+                    aria-valuenow={group.value}
+                    aria-valuemin={0}
+                    aria-valuemax={100}
+                    aria-label={group.label}
+                  >
+                    <div
+                      className="h-full rounded-full transition-all duration-400 ease-out"
+                      style={{
+                        width: `${group.value}%`,
+                        minWidth: group.value > 0 ? "8px" : "0px",
+                        background:
+                          group.value >= 100
+                            ? "linear-gradient(90deg, #8a9a7b 0%, #a4b594 100%)"
+                            : "linear-gradient(90deg, #b87a35 0%, #e0a458 70%, #f0be7a 100%)",
+                      }}
+                    />
+                  </div>
                 </div>
               ))}
             </div>
-          ) : (
-            <div className="text-center py-12 border border-dashed border-stone-850 rounded-2xl text-stone-500 select-none animate-slide-in">
-              <span className="text-3xl block mb-2">⭐</span>
-              <p className="text-xs font-semibold">Nie opanowałeś jeszcze żadnej fiszki w tym kąciku.</p>
-              <p className="text-[11px] text-stone-600 mt-1 leading-relaxed max-w-[280px] mx-auto">
-                Przejdź do zakładki <Link href="/fiszki" className="text-amber-500 hover:underline">Szybkie Fiszki</Link>, rozpocznij powtórkę i kliknij „Opanowałem!”, aby zobaczyć tu swoje sukcesy!
+          </CozyGlowCard>
+
+          {/* Ostatnio opanowane fiszki */}
+          <CozyGlowCard currentTheme={currentTheme} className="p-6 sm:p-7 rounded-[24px] flex flex-col gap-4">
+            <div>
+              <h2 className="text-lg font-serif font-medium text-[var(--text)]">
+                Ostatnio opanowane fiszki{" "}
+                <span className="text-[var(--accent-2)] tabular-nums font-normal">({masteredFlashcards.length})</span>
+              </h2>
+              <p className="text-[13px] text-[var(--text-muted)] mt-1 leading-[1.65]">
+                Oto lista pojęć i zagadnień maturalnych, które pomyślnie opanowałeś w strefie szybkich fiszek:
               </p>
             </div>
-          )}
-        </CozyGlowCard>
 
-      </main>
+            {masteredFlashcards.length > 0 ? (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {masteredFlashcards.slice(-4).reverse().map((card) => (
+                  <div
+                    key={card.id}
+                    className="p-4 rounded-[16px] bg-[var(--surface-2)] border border-[var(--border)]/60 text-left flex flex-col gap-2 transition-colors duration-200 hover:border-[var(--accent-2)]/40"
+                  >
+                    <div className="flex items-center justify-between gap-2 text-[13px]">
+                      <span className="text-[var(--text-muted)] truncate">
+                        {card.category} {card.note_title ? `· ${card.note_title}` : ""}
+                      </span>
+                      <span className="px-2.5 py-0.5 rounded-full bg-[var(--accent-2-soft)] text-[var(--accent-2)] font-medium shrink-0">
+                        Opanowane
+                      </span>
+                    </div>
+                    <h4 className="text-base font-serif font-medium text-[var(--text)] leading-snug">
+                      {card.question}
+                    </h4>
+                    <p className="text-[14px] text-[var(--text-muted)] italic leading-[1.65] border-l-2 border-[var(--border)] pl-3 font-serif">
+                      {card.answer}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <div className="text-center py-10 px-4 border border-dashed border-[var(--border)] rounded-[18px] bg-[var(--surface-2)]/40">
+                <p className="font-hand text-2xl text-[var(--text)]">
+                  Nie opanowałeś jeszcze żadnej fiszki w tym kąciku.
+                </p>
+                <p className="text-[13px] text-[var(--text-muted)] mt-2 leading-[1.65] max-w-sm mx-auto">
+                  Przejdź do zakładki{" "}
+                  <Link href="/fiszki" className="text-[var(--accent)] hover:underline font-medium">
+                    Szybkie Fiszki
+                  </Link>
+                  , rozpocznij powtórkę i kliknij „Opanowałem!”, aby zobaczyć tu swoje sukcesy.
+                </p>
+              </div>
+            )}
+          </CozyGlowCard>
+        </main>
+      </div>
     </div>
   );
 }

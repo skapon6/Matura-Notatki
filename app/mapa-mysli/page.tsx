@@ -150,64 +150,73 @@ export default function MapaMysliPage() {
 
   if (authLoading) {
     return (
-      <div className="min-h-screen bg-[#14100e] text-stone-200 flex flex-col items-center justify-center p-8">
-        <div className="text-4xl animate-bounce mb-4">☕</div>
-        <p className="text-sm tracking-widest font-semibold text-stone-400">
-          Wczytywanie mapy myśli...
-        </p>
+      <div
+        data-theme={cozyTheme}
+        className="min-h-dvh bg-[var(--bg)] text-[var(--text-muted)] flex items-center justify-center p-8"
+      >
+        <p className="text-base font-serif italic">Wczytywanie mapy myśli...</p>
       </div>
     );
   }
 
   return (
-    <div className={`min-h-screen flex flex-col transition-colors duration-500 ${currentTheme.bg} text-stone-200 font-sans`}>
-      
-      {/* HEADER */}
-      <Header 
-        currentTheme={currentTheme}
-        user={user}
-        profile={profile}
-        hasAccess={hasAccess}
-        onOpenSettings={() => setIsSettingsOpen(true)}
-        onOpenHelp={() => setIsHelpOpen(true)}
-        onOpenTokens={() => setIsTokenModalOpen(true)}
-        onOpenPersonalNotes={handleOpenPersonalNotes}
-        handlePremiumNavigation={handlePremiumNavigation}
-      />
+    <div
+      data-theme={cozyTheme}
+      className="relative min-h-dvh flex flex-col transition-colors duration-300 bg-[var(--bg)] text-[var(--text)] font-sans overflow-x-clip"
+    >
+      <div className="lofi-vignette" aria-hidden="true" />
+      <div className="lofi-grain" aria-hidden="true" />
 
-      {/* OBSZAR GŁÓWNY MAPY */}
-      <main className="max-w-7xl mx-auto w-full p-6 flex flex-col gap-6 flex-1 animate-slide-in">
-        
-        {/* Przycisk powrotu na stronę główną */}
-        <div className="flex items-center justify-between mb-2">
-          <Link 
-            href="/" 
-            onClick={() => playSound("click")}
-            className="inline-flex items-center gap-2 text-xs font-semibold text-stone-400 hover:text-amber-500 transition-colors bg-stone-900/40 border border-stone-800/60 px-4 py-2 rounded-xl"
-          >
-            ← Wróć do Panelu Głównego
-          </Link>
-        </div>
-
-        {/* Dynamiczny komponent mapy myśli */}
-        <ConceptMindMap 
-          currentTheme={currentTheme} 
-          triggerNotification={triggerNotification} 
+      <div className="relative z-10 flex flex-col min-h-dvh">
+        {/* HEADER */}
+        <Header
+          currentTheme={currentTheme}
+          user={user}
+          profile={profile}
+          hasAccess={hasAccess}
+          onOpenSettings={() => setIsSettingsOpen(true)}
+          onOpenHelp={() => setIsHelpOpen(true)}
+          onOpenTokens={() => setIsTokenModalOpen(true)}
+          onOpenPersonalNotes={handleOpenPersonalNotes}
+          handlePremiumNavigation={handlePremiumNavigation}
         />
 
-      </main>
-
-      {/* STOPKA */}
-      <footer className={`border-t ${currentTheme.cardBorder} mt-auto py-6 px-6 text-center text-xs ${currentTheme.subText} transition-colors duration-500 bg-stone-950/20`}>
-        <div className="max-w-7xl mx-auto w-full flex flex-col sm:flex-row items-center justify-between gap-3">
-          <p>© 2026 Wiedza Szyta na Miarę. Stworzone z miłości do spokojnej nauki.</p>
-          <div className="flex gap-4">
-            <Link href="/regulamin" className="hover:text-stone-100 transition-colors">Regulamin</Link>
-            <Link href="/prywatnosc" className="hover:text-stone-100 transition-colors">Prywatność</Link>
-            <Link href="/kontakt" className="hover:text-stone-100 transition-colors">Kontakt</Link>
+        {/* OBSZAR GŁÓWNY MAPY */}
+        <main className="max-w-[1360px] mx-auto w-full px-4 sm:px-6 py-6 flex flex-col gap-6 flex-1">
+          <div className="flex items-center justify-between">
+            <Link
+              href="/"
+              onClick={() => playSound("click")}
+              className="inline-flex items-center gap-1.5 text-[13px] font-medium text-[var(--text-muted)] hover:text-[var(--text)] transition-colors bg-[var(--surface)] border border-[var(--border)]/70 hover:border-[var(--accent)]/40 px-4 py-2 rounded-full"
+            >
+              ← Wróć do kącika
+            </Link>
           </div>
-        </div>
-      </footer>
+
+          <ConceptMindMap
+            currentTheme={currentTheme}
+            triggerNotification={triggerNotification}
+          />
+        </main>
+
+        {/* STOPKA */}
+        <footer className="border-t border-[var(--border)]/50 mt-auto py-5 px-4 sm:px-6 text-[13px] text-[var(--text-muted)]">
+          <div className="max-w-[1360px] mx-auto w-full flex flex-col sm:flex-row items-center justify-between gap-3">
+            <p>© 2026 Wiedza Szyta na Miarę</p>
+            <div className="flex gap-5">
+              <Link href="/regulamin" className="hover:text-[var(--accent)] transition-colors">
+                Regulamin
+              </Link>
+              <Link href="/prywatnosc" className="hover:text-[var(--accent)] transition-colors">
+                Prywatność
+              </Link>
+              <Link href="/kontakt" className="hover:text-[var(--accent)] transition-colors">
+                Kontakt
+              </Link>
+            </div>
+          </div>
+        </footer>
+      </div>
 
       {/* MODALE DIALOGOWE */}
       <ClimaticSettingsModal isOpen={isSettingsOpen} onClose={() => setIsSettingsOpen(false)} cozyTheme={cozyTheme} setCozyTheme={setCozyTheme} user={user} triggerNotification={triggerNotification} />

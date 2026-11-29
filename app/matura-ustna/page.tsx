@@ -408,181 +408,210 @@ export default function MaturaUstnaPage() {
   };
 
   return (
-    <div className={`min-h-screen flex flex-col transition-colors duration-500 ${currentTheme.bg} text-stone-200 font-sans`}>
-      <style dangerouslySetInnerHTML={{__html: `
-        @keyframes slideIn {
-          0% { transform: translateY(30px) scale(0.95); opacity: 0; }
-          100% { transform: translateY(0) scale(1); opacity: 1; }
-        }
-        .animate-slide-in { animation: slideIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
-      `}} />
+    <div
+      data-theme={cozyTheme}
+      className="relative min-h-dvh flex flex-col transition-colors duration-300 bg-[var(--bg)] text-[var(--text)] font-sans overflow-x-clip"
+    >
+      <div className="lofi-vignette" aria-hidden="true" />
+      <div className="lofi-grain" aria-hidden="true" />
 
-      {/* HEADER SECTION - PÓŁPRZEZROCZYSTY */}
-      <header className={`border-b ${currentTheme.cardBorder} px-4 sm:px-6 py-3.5 flex flex-col md:flex-row items-center justify-between gap-4 md:gap-0 backdrop-blur-md sticky top-0 z-40 transition-colors duration-500`}>
-        <div className="flex w-full md:w-auto items-center justify-between md:justify-start gap-4">
-          <button
-            onClick={() => {
-              if (isRecording) stopSpeechRecognition();
-              playSound("click");
-              router.push("/");
-            }}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl border ${currentTheme.btnBorder} ${currentTheme.cardBg} hover:scale-105 active:scale-95 transition-all text-xs font-medium ${currentTheme.subText} hover:text-stone-100`}
-          >
-            ← Wróć do kącika
-          </button>
-        </div>
+      <div className="relative z-10 flex flex-col min-h-dvh">
+        {/* NAGŁÓWEK */}
+        <header className="sticky top-0 z-40 border-b border-[var(--border)]/60 bg-[var(--bg)]/95 backdrop-blur-md shadow-[0_6px_24px_rgba(10,7,5,0.35)] transition-colors duration-300">
+          <div className="max-w-[1360px] mx-auto w-full px-4 sm:px-6 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div className="flex w-full md:w-auto items-center justify-between md:justify-start gap-3">
+              <button
+                onClick={() => {
+                  if (isRecording) stopSpeechRecognition();
+                  playSound("click");
+                  router.push("/");
+                }}
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--border)]/70 hover:border-[var(--accent)]/40 active:scale-[0.98] transition-all duration-200 text-[13px] font-medium text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+              >
+                ← Wróć do kącika
+              </button>
+              <h1 className="md:hidden text-lg font-serif font-medium text-[var(--text)]">
+                Matura Ustna
+              </h1>
+            </div>
 
-        <div className="hidden md:flex flex-col items-center select-none">
-          <div className="flex items-center gap-2">
-            <span className="text-2xl">🎙️</span>
-            <h1 className="text-xl font-semibold tracking-wide bg-gradient-to-r from-amber-200 via-orange-300 to-amber-100 bg-clip-text text-transparent drop-shadow-sm">
+            <h1 className="hidden md:block text-xl font-serif font-medium tracking-tight text-[var(--text)] select-none">
               Symulator Matury Ustnej AI
             </h1>
-          </div>
-        </div>
 
-        {/* Globalny Odtwarzacz Lofi */}
-        <div className="flex w-full md:w-auto items-center justify-between md:justify-end gap-3 sm:gap-4 border-t md:border-t-0 border-stone-800/40 pt-3 md:pt-0">
-          <div className={`flex items-center gap-3 sm:gap-4 px-4 py-2 sm:px-5 sm:py-2.5 rounded-2xl border ${currentTheme.btnBorder} ${currentTheme.cardBg} transition-all select-none shadow-md`}>
-            <button type="button" onClick={handlePrevTrack} className="text-stone-400 hover:text-amber-400 p-1 rounded-xl hover:bg-stone-800/40 transition-colors">
-              <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0019 16V8a1 1 0 00-1.6-.8l-5.334 4zM4.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0011 16V8a1 1 0 00-1.6-.8l-5.334 4z" />
+            {/* Vinyl Lo-Fi widget */}
+            <div className="flex items-center gap-1.5 pl-2 pr-2.5 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--border)]/65 shadow-sm select-none">
+              <svg
+                className={`w-6 h-6 shrink-0 ${lofiActive ? "vinyl-spinning" : ""}`}
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10.5" fill="#181411" stroke="var(--border)" strokeWidth="1" />
+                <circle cx="12" cy="12" r="7.5" stroke="var(--text-muted)" strokeOpacity="0.22" strokeWidth="0.75" />
+                <circle cx="12" cy="12" r="5" stroke="var(--text-muted)" strokeOpacity="0.18" strokeWidth="0.75" />
+                <circle cx="12" cy="12" r="3.2" fill="var(--accent)" />
+                <circle cx="12" cy="12" r="1" fill="#1c1815" />
               </svg>
-            </button>
-            <button type="button" onClick={toggleLofi} className="flex items-center gap-1.5 sm:gap-2 px-3 py-1 sm:px-4 sm:py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-500 hover:text-amber-400 border border-amber-500/20 transition-all font-semibold text-xs active:scale-95">
-              {lofiActive ? (
-                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+
+              <button
+                type="button"
+                onClick={handlePrevTrack}
+                className="text-[var(--text-muted)] hover:text-[var(--text)] p-1 rounded-full active:scale-[0.95] transition-colors duration-200 cursor-pointer"
+                title="Poprzedni utwór"
+                aria-label="Poprzedni utwór"
+              >
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
                 </svg>
-              ) : (
-                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 001.555-.832l3.197-2.132a1 1 0 000-1.664z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleLofi}
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full transition-all duration-200 active:scale-[0.98] text-[13px] font-medium cursor-pointer ${
+                  lofiActive
+                    ? "bg-[var(--accent-soft)] text-[var(--accent)]"
+                    : "text-[var(--text)] hover:bg-[var(--surface-2)]"
+                }`}
+                aria-label={lofiActive ? "Wstrzymaj muzykę lofi" : "Odtwórz muzykę lofi"}
+              >
+                {lofiActive ? (
+                  <svg className="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="6" y="5" width="4" height="14" rx="1" />
+                    <rect x="14" y="5" width="4" height="14" rx="1" />
+                  </svg>
+                ) : (
+                  <svg className="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M8 5.14v14l11-7-11-7z" />
+                  </svg>
+                )}
+                <span className="truncate max-w-[100px] md:max-w-[130px]">
+                  {lofiTracks[currentTrackIndex]?.name || "Lofi"}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleNextTrack}
+                className="text-[var(--text-muted)] hover:text-[var(--text)] p-1 rounded-full active:scale-[0.95] transition-colors duration-200 cursor-pointer"
+                title="Następny utwór"
+                aria-label="Następny utwór"
+              >
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
-              )}
-              <span className="hidden md:inline text-[10px] sm:text-xs tracking-wide">
-                {lofiTracks[currentTrackIndex]?.name || "Lofi"}
+              </button>
+
+              <div className="hidden sm:flex items-center ml-1 border-l border-[var(--border)]/70 pl-2">
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.05"
+                  value={lofiVolume}
+                  onChange={(e) => handleVolumeChange(parseFloat(e.target.value))}
+                  aria-label="Głośność muzyki w tle"
+                  className="w-14 h-1 rounded-full cursor-pointer accent-[var(--accent)]"
+                />
+              </div>
+            </div>
+          </div>
+        </header>
+
+        {/* GŁÓWNA ZAWARTOŚĆ */}
+        <main className="max-w-4xl mx-auto w-full px-4 sm:px-6 py-7 flex flex-col gap-6 flex-1">
+          {/* PANEL STATUSU TOKENÓW */}
+          <div className="cozy-card w-full flex flex-wrap items-center justify-between gap-3 px-5 py-4 rounded-[20px]">
+            <span className="text-[14px] text-[var(--text)]">
+              Twoje kredyty:{" "}
+              <strong className="font-serif text-lg tabular-nums text-[var(--accent)] ml-1">
+                {credits}
+              </strong>{" "}
+              <span className="text-[var(--text-muted)]">tokenów</span>
+            </span>
+            <span className="text-[13px] text-[var(--text-muted)]">
+              Egzamin {examMode === "both" ? "pełny" : "jednostkowy"} · koszt:{" "}
+              <strong className="text-[var(--text)] tabular-nums">{KOSZT_EGZAMINU}</strong> tokeny
+            </span>
+          </div>
+
+          {/* KROK 1: LOSOWANIE ZESTAWU */}
+          <div className="cozy-card p-6 sm:p-7 rounded-[24px] flex flex-col gap-5 text-center">
+            <div className="flex flex-col gap-2.5 bg-[var(--surface-2)]/70 border border-[var(--border)]/60 p-3.5 rounded-[18px] max-w-xl mx-auto w-full text-left">
+              <span className="text-[13px] text-[var(--text-muted)] px-1">
+                Wybierz zakres treningu
               </span>
-            </button>
-            <button type="button" onClick={handleNextTrack} className="text-stone-400 hover:text-amber-400 p-1 rounded-xl hover:bg-stone-800/40 transition-colors">
-              <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M11.934 12.8a1 1 0 000-1.6l-5.334-4A1 1 0 005 8v8a1 1 0 001.6.8l5.334-4zM19.934 12.8a1 1 0 000-1.6l-5.334-4A1 1 0 0013 8v8a1 1 0 001.6.8l5.334-4z" />
-              </svg>
-            </button>
-            <div className="hidden sm:flex items-center gap-2 sm:gap-2.5 ml-1 border-l border-stone-800/80 pl-2 sm:pl-3">
-              <svg className="w-4 h-4 sm:w-5 sm:h-5 text-stone-500" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 12H3a1 1 0 01-1-1V9a1 1 0 011-1h1.586l3.707-3.707a1 1 0 011.09-.217z" clipRule="evenodd" />
-              </svg>
-              <input 
-                type="range" 
-                min="0" 
-                max="1" 
-                step="0.05" 
-                value={lofiVolume} 
-                onChange={(e) => handleVolumeChange(parseFloat(e.target.value))}
-                className="w-14 sm:w-16 md:w-20 h-1 bg-stone-850 rounded-lg appearance-none cursor-pointer accent-amber-500 focus:outline-none"
-                style={{ WebkitAppearance: "none" }}
-              />
-            </div>
-          </div>
-        </div>
-      </header>
-
-      {/* RENDEROWANIE ZAWARTOŚCI */}
-      <main className="max-w-4xl mx-auto w-full p-6 flex flex-col gap-6 flex-1 select-none animate-slide-in">
-        
-        {/* PANEL STATUSU TOKENÓW */}
-        <div className="w-full flex items-center justify-between bg-stone-900/40 border border-stone-800/60 p-4 rounded-2xl">
-          <div className="flex items-center gap-3">
-            <span className="text-lg">🪙</span>
-            <span className="text-sm font-bold text-stone-200">
-              Twoje kredyty: <span className="font-mono text-amber-500">{credits} tokenów</span>
-            </span>
-          </div>
-          <div className="text-[10px] text-stone-500 font-bold uppercase tracking-wider">
-            Próbny egzamin {examMode === "both" ? "pełny" : "jednostkowy"} (Koszt: {KOSZT_EGZAMINU} kredyty)
-          </div>
-        </div>
-
-        {/* KROK 1: LOSOWANIE PEŁNEGO ZESTAWU */}
-        <div className={`p-6 rounded-3xl border ${currentTheme.cardBorder} ${currentTheme.cardBg} p-5 relative overflow-hidden transition-colors duration-500 flex flex-col gap-4 text-center`}>
-          
-          <div className="flex flex-col gap-2 bg-stone-900/40 border border-stone-800/60 p-3 rounded-2xl max-w-lg mx-auto mb-2 w-full text-left">
-            <span className="text-[10px] text-stone-500 font-bold uppercase tracking-wider pl-1 select-none">
-              Wybierz zakres treningu:
-            </span>
-            <div className="grid grid-cols-3 gap-2">
-              {[
-                { id: "both" as const, label: "👑 Oba zadania (3 Tokeny)", desc: "Pełny zestaw (30 pkt)" },
-                { id: "public_only" as const, label: "📖 Tylko jawne (2 Tokeny)", desc: "Lektura (15 pkt)" },
-                { id: "unseen_only" as const, label: "🖼️ Tylko niejawne (2 Tokeny)", desc: "Obraz lub wiersz (15 pkt)" },
-              ].map((modeItem) => (
-                <button
-                  key={modeItem.id}
-                  type="button"
-                  onClick={() => {
-                    playSound("click");
-                    setExamMode(modeItem.id);
-                    setEvaluationResult(null); 
-                  }}
-                  className={`text-[10px] px-2 py-2 rounded-xl border font-bold flex flex-col items-center justify-center gap-0.5 transition-all ${
-                    examMode === modeItem.id
-                      ? "bg-amber-500/20 text-amber-400 border-amber-500/40"
-                      : "bg-stone-950/20 text-stone-500 border-transparent hover:text-stone-300"
-                  }`}
-                >
-                  <span>{modeItem.label.split(" ")[0]} {modeItem.label.split(" ").slice(1).join(" ")}</span>
-                  <span className="text-[8px] opacity-60 font-normal">{modeItem.desc}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <h3 className="text-xs uppercase tracking-widest text-amber-500 font-extrabold">
-              Krok 1: Losowanie zestawu egzaminacyjnego
-            </h3>
-            <p className="text-xs text-stone-400 mt-1">
-              Zgodnie z wymogami CKE wylosujesz zestaw złożony z pytania jawnego oraz pytania niejawnego.
-            </p>
-          </div>
-
-          <button
-            onClick={handleDrawSet}
-            className="w-fit mx-auto px-6 py-3 bg-amber-500 text-stone-950 font-bold rounded-xl text-xs hover:bg-amber-400 transition-all shadow-md flex items-center justify-center gap-1.5"
-          >
-            <span>🎲</span> Wylosuj zestaw maturalny
-          </button>
-
-          {selectedSet && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-4 text-left animate-slide-in">
-              
-              {/* ZADANIE 1: PYTANIE JAWNE */}
-              {(examMode === "both" || examMode === "public_only") && (
-                <div className={`p-5 rounded-2xl bg-stone-950/80 border border-stone-900 flex flex-col gap-3 justify-between ${examMode !== "both" ? "md:col-span-2" : ""}`}>
-                  <div className="flex flex-col gap-2">
-                    <span className="text-[9px] uppercase tracking-widest text-amber-500 font-bold bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20 w-fit">
-                      Zadanie 1: Pytanie Jawne ({selectedSet.publicQuestion.category})
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                {[
+                  { id: "both" as const, label: "Oba zadania (3 tok.)", desc: "Pełny zestaw · 30 pkt" },
+                  { id: "public_only" as const, label: "Tylko jawne (2 tok.)", desc: "Lektura · 15 pkt" },
+                  { id: "unseen_only" as const, label: "Tylko niejawne (2 tok.)", desc: "Obraz lub tekst · 15 pkt" },
+                ].map((modeItem) => (
+                  <button
+                    key={modeItem.id}
+                    type="button"
+                    onClick={() => {
+                      playSound("click");
+                      setExamMode(modeItem.id);
+                      setEvaluationResult(null);
+                    }}
+                    className={`px-3 py-2.5 rounded-[14px] border flex flex-col items-center justify-center gap-0.5 transition-all duration-200 active:scale-[0.98] cursor-pointer ${
+                      examMode === modeItem.id
+                        ? "bg-[var(--accent)] text-[var(--bg)] border-[var(--accent)] font-semibold shadow-[var(--shadow-pill-active)]"
+                        : "bg-[var(--surface)] text-[var(--text-muted)] border-[var(--border)]/60 hover:text-[var(--text)]"
+                    }`}
+                  >
+                    <span className="text-[13px]">{modeItem.label}</span>
+                    <span className={`text-[13px] ${examMode === modeItem.id ? "opacity-80" : "opacity-75"}`}>
+                      {modeItem.desc}
                     </span>
-                    <h4 className="text-sm sm:text-base font-bold text-stone-100 font-serif leading-snug">
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <h2 className="text-lg font-serif font-medium text-[var(--text)]">
+                Krok 1 · Losowanie zestawu egzaminacyjnego
+              </h2>
+              <p className="text-[13px] text-[var(--text-muted)] mt-1 leading-[1.65]">
+                Zgodnie z wymogami CKE wylosujesz zestaw złożony z pytania jawnego oraz pytania niejawnego.
+              </p>
+            </div>
+
+            <button
+              onClick={handleDrawSet}
+              className="w-fit mx-auto px-6 py-2.5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--bg)] font-semibold text-sm transition-all duration-200 active:scale-[0.98] shadow-sm cursor-pointer"
+            >
+              Wylosuj zestaw maturalny
+            </button>
+
+            {selectedSet && (
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-5 mt-2 text-left">
+                {/* ZADANIE 1: PYTANIE JAWNE */}
+                {(examMode === "both" || examMode === "public_only") && (
+                  <div className={`p-5 rounded-[18px] bg-[var(--surface-2)] border border-[var(--border)]/70 border-l-[3px] border-l-[var(--accent)] flex flex-col gap-3 ${examMode !== "both" ? "md:col-span-2" : ""}`}>
+                    <span className="text-[13px] font-medium text-[var(--accent)]">
+                      Zadanie 1 · Pytanie jawne ({selectedSet.publicQuestion.category})
+                    </span>
+                    <h4 className="text-base sm:text-lg font-serif font-medium text-[var(--text)] leading-snug">
                       {selectedSet.publicQuestion.question}
                     </h4>
                   </div>
-                </div>
-              )}
+                )}
 
-              {/* ZADANIE 2: PYTANIE NIEJAWNE */}
-              {(examMode === "both" || examMode === "unseen_only") && (
-                <div className={`p-5 rounded-2xl bg-stone-950/80 border border-stone-900 flex flex-col gap-3 justify-between ${examMode !== "both" ? "md:col-span-2" : ""}`}>
-                  <div className="flex flex-col gap-2">
-                    <span className="text-[9px] uppercase tracking-widest text-purple-400 font-bold bg-purple-500/10 px-2 py-0.5 rounded border border-purple-500/20 w-fit">
-                      Zadanie 2: Pytanie Niejawne ({selectedSet.unseenQuestion.category})
+                {/* ZADANIE 2: PYTANIE NIEJAWNE */}
+                {(examMode === "both" || examMode === "unseen_only") && (
+                  <div className={`p-5 rounded-[18px] bg-[var(--surface-2)] border border-[var(--border)]/70 border-l-[3px] border-l-[var(--accent-2)] flex flex-col gap-3 ${examMode !== "both" ? "md:col-span-2" : ""}`}>
+                    <span className="text-[13px] font-medium text-[var(--accent-2)]">
+                      Zadanie 2 · Pytanie niejawne ({selectedSet.unseenQuestion.category})
                     </span>
-                    
+
                     {selectedSet.unseenQuestion.image_url && (
-                      <div className="w-full rounded-xl overflow-hidden border border-stone-900 bg-stone-950/50 shadow-md my-2 flex items-center justify-center max-h-64 sm:max-h-72">
-                        <img 
-                          src={selectedSet.unseenQuestion.image_url} 
+                      <div className="w-full rounded-[14px] overflow-hidden border border-[var(--border)]/60 bg-[var(--bg)]/60 my-1 flex items-center justify-center max-h-64 sm:max-h-72">
+                        <img
+                          src={selectedSet.unseenQuestion.image_url}
                           alt="Materiał bodźcowy CKE"
                           className="max-w-full max-h-64 sm:max-h-72 object-contain select-none"
                         />
@@ -590,334 +619,357 @@ export default function MaturaUstnaPage() {
                     )}
 
                     {selectedSet.unseenQuestion.stimulus_text && (
-                      <div className="w-full rounded-xl p-4 sm:p-5 border border-stone-800 bg-stone-900/40 shadow-inner my-2 max-h-64 sm:max-h-72 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-stone-800 text-left">
-                        <span className="text-[8px] uppercase tracking-widest text-stone-500 font-bold block mb-2 select-none">
-                          Tekst źródłowy :
+                      <div className="w-full rounded-[14px] p-4 border border-[var(--border)]/60 bg-[var(--surface)] my-1 max-h-64 sm:max-h-72 overflow-y-auto scroll-region text-left">
+                        <span className="text-[13px] text-[var(--text-muted)] block mb-1.5">
+                          Tekst źródłowy
                         </span>
-                        <p className="text-xs sm:text-sm text-stone-300 leading-relaxed font-serif italic whitespace-pre-line select-text">
-                          {selectedSet.unseenQuestion.stimulus_text ? selectedSet.unseenQuestion.stimulus_text.replace(/\\n/g, "\n") : ""}
+                        <p className="text-[14px] text-[var(--text)] leading-[1.65] font-serif italic whitespace-pre-line select-text">
+                          {selectedSet.unseenQuestion.stimulus_text.replace(/\\n/g, "\n")}
                         </p>
                       </div>
                     )}
 
-                    <h4 className="text-sm sm:text-base font-bold text-stone-100 font-serif leading-snug">
+                    <h4 className="text-base sm:text-lg font-serif font-medium text-[var(--text)] leading-snug">
                       {selectedSet.unseenQuestion.question}
                     </h4>
                   </div>
+                )}
+              </div>
+            )}
+          </div>
+
+          {selectedSet && (
+            <>
+              {/* KROK 2: STOPER I BRUDNOPISY */}
+              <div className="cozy-card p-6 sm:p-7 rounded-[22px] flex flex-col gap-5">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--border)]/50 pb-4">
+                  <div>
+                    <h2 className="text-lg font-serif font-medium text-[var(--text)]">
+                      Krok 2 · Przygotowanie konspektu (15 minut)
+                    </h2>
+                    <p className="text-[13px] text-[var(--text-muted)] mt-0.5">
+                      Sporządź notatki i plany odpowiedzi dla wybranego zakresu.
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-3 bg-[var(--surface-2)] border border-[var(--border)]/70 px-4 py-2 rounded-full self-start sm:self-auto">
+                    <span className="text-xl font-serif font-medium tabular-nums text-[var(--text)]">
+                      {formatPrepTime(prepTimeLeft)}
+                    </span>
+                    {isPrepTimerRunning ? (
+                      <button
+                        onClick={pausePrepTimer}
+                        className="text-[13px] font-medium text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+                      >
+                        Pauza
+                      </button>
+                    ) : (
+                      <button
+                        onClick={startPrepTimer}
+                        className="text-[13px] font-semibold text-[var(--accent)] hover:text-[var(--accent-hover)] cursor-pointer"
+                      >
+                        Start
+                      </button>
+                    )}
+                  </div>
                 </div>
-              )}
 
-            </div>
-          )}
-        </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  {(examMode === "both" || examMode === "public_only") && (
+                    <div className={`flex flex-col gap-2 ${examMode !== "both" ? "md:col-span-2" : ""}`}>
+                      <span className="text-[13px] font-medium text-[var(--accent)] px-1">
+                        Brudnopis · Zadanie 1 (pytanie jawne)
+                      </span>
+                      <textarea
+                        placeholder="Zapisz tu tezy, argumenty i odwołania literackie do zadania 1..."
+                        value={draftTextPublic}
+                        onChange={(e) => setDraftTextPublic(e.target.value)}
+                        rows={7}
+                        className="w-full bg-[var(--surface-2)] border border-[var(--border)]/75 rounded-[16px] p-4 sm:p-5 text-[15px] text-[var(--text)] font-serif leading-[1.65] placeholder:text-[var(--text-muted)]/60 focus:outline-none focus:border-[var(--accent)] transition-colors resize-y"
+                      />
+                    </div>
+                  )}
 
-        {selectedSet && (
-          <>
-            {/* KROK 2: STOPER I BRUDNOPISY (Z WIĘKSZĄ I CZYTELNIEJSZĄ CZCIONKĄ) */}
-            <div className={`p-6 rounded-3xl border ${currentTheme.cardBorder} ${currentTheme.cardBg} flex flex-col gap-5`}>
-              <div className="flex flex-col sm:flex-row items-center justify-between gap-3 border-b border-stone-850 pb-3">
-                <div>
-                  <h3 className="text-xs uppercase tracking-widest text-amber-500 font-bold">
-                    Krok 2: Przygotowanie konspektu (15 minut)
-                  </h3>
-                  <p className="text-xs text-stone-400 mt-1">
-                    Sporządź notatki i plany odpowiedzi dla zadań wybranego trybu treningu.
-                  </p>
-                </div>
-
-                <div className="flex items-center gap-3 bg-stone-950/80 border border-stone-900 px-4 py-2 rounded-xl">
-                  <span className="text-base font-bold font-mono text-stone-100">
-                    {formatPrepTime(prepTimeLeft)}
-                  </span>
-                  {isPrepTimerRunning ? (
-                    <button onClick={pausePrepTimer} className="text-xs text-stone-400 hover:text-stone-200">⏸️ Pauza</button>
-                  ) : (
-                    <button onClick={startPrepTimer} className="text-xs text-amber-500 hover:text-amber-400 font-bold">▶️ Start</button>
+                  {(examMode === "both" || examMode === "unseen_only") && (
+                    <div className={`flex flex-col gap-2 ${examMode !== "both" ? "md:col-span-2" : ""}`}>
+                      <span className="text-[13px] font-medium text-[var(--accent-2)] px-1">
+                        Brudnopis · Zadanie 2 (pytanie niejawne)
+                      </span>
+                      <textarea
+                        placeholder="Zapisz tu interpretację obrazu, wnioski i konteksty do zadania 2..."
+                        value={draftTextUnseen}
+                        onChange={(e) => setDraftTextUnseen(e.target.value)}
+                        rows={7}
+                        className="w-full bg-[var(--surface-2)] border border-[var(--border)]/75 rounded-[16px] p-4 sm:p-5 text-[15px] text-[var(--text)] font-serif leading-[1.65] placeholder:text-[var(--text-muted)]/60 focus:outline-none focus:border-[var(--accent)] transition-colors resize-y"
+                      />
+                    </div>
                   )}
                 </div>
+              </div>
+
+              {/* KROK 3: WYPOWIEDŹ MONOLOGOWA */}
+              <div className="cozy-card p-6 sm:p-7 rounded-[24px] flex flex-col gap-4">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-[var(--border)]/50 pb-4">
+                  <div>
+                    <h2 className="text-lg font-serif font-medium text-[var(--text)]">
+                      Krok 3 · Wygłoszenie wypowiedzi monologowej
+                    </h2>
+                    <p className="text-[13px] text-[var(--text-muted)] mt-0.5">
+                      Użyj przycisku dyktowania lub wpisz swoją wypowiedź.
+                    </p>
+                  </div>
+
+                  {isRecording ? (
+                    <button
+                      onClick={stopSpeechRecognition}
+                      className="flex items-center gap-2 px-4 py-2 rounded-full border border-[var(--danger)]/50 bg-[var(--danger-soft)] text-[var(--danger)] font-semibold text-[13px] transition-all cursor-pointer self-start sm:self-auto"
+                    >
+                      <span className="w-2 h-2 rounded-full bg-[var(--danger)]" />
+                      Zatrzymaj dyktowanie
+                    </button>
+                  ) : (
+                    <button
+                      onClick={startSpeechRecognition}
+                      className="px-4 py-2 rounded-full bg-[var(--surface-2)] border border-[var(--border)] hover:border-[var(--accent)]/50 text-[var(--text)] font-medium text-[13px] transition-all active:scale-[0.98] cursor-pointer self-start sm:self-auto"
+                    >
+                      Mów (dyktuj)
+                    </button>
+                  )}
+                </div>
+
+                <textarea
+                  placeholder="Wpisz lub kliknij 'Mów (dyktuj)', aby nagrać swoją wypowiedź monologową..."
+                  value={speechText}
+                  onChange={(e) => setSpeechText(e.target.value)}
+                  rows={10}
+                  className="w-full bg-[var(--surface-2)] border border-[var(--border)]/75 rounded-[18px] p-5 sm:p-6 text-base sm:text-lg text-[var(--text)] font-serif leading-[1.75] placeholder:text-[var(--text-muted)]/60 focus:outline-none focus:border-[var(--accent)] transition-colors resize-y min-h-[260px]"
+                />
+
+                <div className="flex justify-between text-[13px] text-[var(--text-muted)] px-1">
+                  <span className="tabular-nums">Znaków: {speechText.length}</span>
+                  <span className={`tabular-nums ${currentWordCount > 2000 ? "text-[var(--danger)] font-medium" : ""}`}>
+                    Słów: {currentWordCount} / 2000
+                  </span>
+                </div>
+
+                <button
+                  onClick={handleSubmitExam}
+                  disabled={evaluating || credits < KOSZT_EGZAMINU}
+                  className="w-full py-3.5 px-5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--bg)] font-semibold text-sm transition-all duration-200 active:scale-[0.98] disabled:opacity-50 shadow-sm cursor-pointer"
+                >
+                  {evaluating
+                    ? "Wirtualna Komisja CKE analizuje Twój egzamin..."
+                    : `Wyślij zestaw do weryfikacji AI (${KOSZT_EGZAMINU} tokeny)`}
+                </button>
+
+                {evaluating && (
+                  <div className="p-4 rounded-[16px] bg-[var(--accent-soft)] border border-[var(--accent)]/35 text-[13px] text-[var(--text-muted)] leading-[1.65]">
+                    <strong className="text-[var(--accent)] font-medium">
+                      Wirtualna Komisja analizuje Twój egzamin. Nie odświeżaj strony.
+                    </strong>{" "}
+                    W razie błędu połączenia tokeny zostaną automatycznie zwrócone na Twoje konto.
+                  </div>
+                )}
+              </div>
+            </>
+          )}
+
+          {/* KROK 4: REZULTAT OCENY KOMISJI */}
+          {evaluationResult && (
+            <div className="cozy-card p-6 sm:p-8 rounded-[24px] flex flex-col gap-6 w-full text-left border-[var(--accent-2)]/40">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-[var(--border)]/60 pb-5 gap-4">
+                <div>
+                  <h2 className="text-xl font-serif font-medium text-[var(--text)]">
+                    Protokół egzaminu ustnego
+                  </h2>
+                  <p className="text-[13px] text-[var(--text-muted)] mt-0.5">
+                    Ocena na podstawie kryteriów CKE (Formuła 2023)
+                  </p>
+                </div>
+                <div className="flex items-center gap-3 shrink-0">
+                  <span className="text-3xl font-serif font-medium tabular-nums text-[var(--accent-2)] bg-[var(--surface-2)] px-4 py-2 rounded-[16px] border border-[var(--border)]/70">
+                    {evaluationResult.score}
+                  </span>
+                  <span
+                    className={`text-[13px] font-semibold px-3 py-1 rounded-full ${
+                      evaluationResult.status === "ZDANE"
+                        ? "bg-[var(--accent-2)] text-[var(--bg)]"
+                        : "bg-[var(--danger-soft)] text-[var(--danger)] border border-[var(--danger)]/40"
+                    }`}
+                  >
+                    {evaluationResult.status}
+                  </span>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
+                {evaluationResult.details?.map((detail: any, idx: number) => {
+                  let formattedPoints = detail.points;
+                  if (typeof detail.points === "string") {
+                    const match = detail.points.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+)$/);
+                    if (match) {
+                      formattedPoints = `${Math.round(parseFloat(match[1]))}/${match[2]}`;
+                    }
+                  }
+
+                  return (
+                    <div
+                      key={idx}
+                      className="p-5 rounded-[18px] bg-[var(--surface-2)] border border-[var(--border)]/60 flex flex-col gap-2.5"
+                    >
+                      <div className="flex items-center justify-between gap-2 pb-2 border-b border-[var(--border)]/50 text-[13px]">
+                        <span className="font-medium text-[var(--text)]">{detail.criterion}</span>
+                        <span className="text-[var(--accent)] tabular-nums font-semibold shrink-0">
+                          {formattedPoints}
+                        </span>
+                      </div>
+                      <p className="text-[13px] text-[var(--text-muted)] leading-[1.65]">
+                        {detail.comment}
+                      </p>
+                    </div>
+                  );
+                })}
               </div>
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                {/* 🌟 BRUDNOPIS 1: POWIĘKSZONY, SZERYFOWY */}
-                {(examMode === "both" || examMode === "public_only") && (
-                  <div className={`flex flex-col gap-1.5 ${examMode !== "both" ? "md:col-span-2" : ""}`}>
-                    <span className="text-[10px] uppercase tracking-widest text-amber-500/80 font-bold px-1">Brudnopis Zadanie 1 (Pytanie jawne):</span>
-                    <textarea
-                      placeholder="Zapisz tu tezy, argumenty i odwołania literackie do zadania 1..."
-                      value={draftTextPublic}
-                      onChange={(e) => setDraftTextPublic(e.target.value)}
-                      rows={7}
-                      className="w-full bg-stone-950/80 hover:bg-stone-900/40 focus:bg-stone-900/70 border border-stone-800 rounded-2xl p-5 text-sm sm:text-base text-stone-200 font-serif leading-relaxed placeholder-stone-600 focus:outline-none focus:border-amber-700/60 shadow-inner transition-colors resize-y"
-                    />
-                  </div>
-                )}
-
-                {/* 🌟 BRUDNOPIS 2: POWIĘKSZONY, SZERYFOWY */}
-                {(examMode === "both" || examMode === "unseen_only") && (
-                  <div className={`flex flex-col gap-1.5 ${examMode !== "both" ? "md:col-span-2" : ""}`}>
-                    <span className="text-[10px] uppercase tracking-widest text-purple-400/80 font-bold px-1">Brudnopis Zadanie 2 (Pytanie niejawne):</span>
-                    <textarea
-                      placeholder="Zapisz tu interpretację obrazu, wnioski i konteksty do zadania 2..."
-                      value={draftTextUnseen}
-                      onChange={(e) => setDraftTextUnseen(e.target.value)}
-                      rows={7}
-                      className="w-full bg-stone-950/80 hover:bg-stone-900/40 focus:bg-stone-900/70 border border-stone-800 rounded-2xl p-5 text-sm sm:text-base text-stone-200 font-serif leading-relaxed placeholder-stone-600 focus:outline-none focus:border-amber-700/60 shadow-inner transition-colors resize-y"
-                    />
-                  </div>
-                )}
-              </div>
-            </div>
-
-            {/* KROK 3: WYGŁOSZENIE POŁĄCZONEJ MOWY (POWIĘKSZONY, SZEROKI EDYTOR) */}
-            <div className={`p-6 rounded-3xl border ${currentTheme.cardBorder} ${currentTheme.cardBg} flex flex-col gap-4`}>
-              <div className="flex items-center justify-between border-b border-stone-850 pb-3">
-                <div>
-                  <h3 className="text-xs uppercase tracking-widest text-amber-500 font-bold">
-                    Krok 3: Wygłoszenie wypowiedzi monologowej
-                  </h3>
-                  <p className="text-xs text-stone-400 mt-1">
-                    Użyj przycisku dyktowania lub wpisz swoją wypowiedź monologową.
-                  </p>
-                </div>
-
-                {isRecording ? (
-                  <button
-                    onClick={stopSpeechRecognition}
-                    className="flex items-center gap-2 px-3.5 py-2 rounded-xl border border-red-900/30 bg-red-950/40 text-red-400 hover:bg-red-900 hover:text-white font-bold text-xs transition-all animate-pulse"
-                  >
-                    <span className="relative flex h-2 w-2">
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
-                      <span className="relative inline-flex rounded-full h-2 w-2 bg-red-500"></span>
-                    </span>
-                    Zatrzymaj dyktowanie 🛑
-                  </button>
-                ) : (
-                  <button
-                    onClick={startSpeechRecognition}
-                    className={`flex items-center gap-2 px-4 py-2 rounded-xl border ${currentTheme.btnBorder} ${currentTheme.cardBg} hover:scale-105 active:scale-95 text-stone-300 hover:text-stone-100 font-bold text-xs transition-all`}
-                  >
-                    Mów (Dyktuj) 🎙️
-                  </button>
-                )}
-              </div>
-
-              {/* 🌟 POWIĘKSZONE, MASYWNE POLE WYPOWIEDZI MONOLOGOWEJ */}
-              <textarea
-                placeholder="Wpisz lub kliknij 'Mów (Dyktuj)', aby nagrać swoją wypowiedź monologową dla wybranego zakresu pytań..."
-                value={speechText}
-                onChange={(e) => setSpeechText(e.target.value)}
-                rows={10}
-                className="w-full bg-stone-900/50 hover:bg-stone-900/70 focus:bg-stone-900/90 border border-stone-800 rounded-2xl p-6 sm:p-8 text-base sm:text-lg text-stone-200 font-serif leading-loose placeholder-stone-600 focus:outline-none focus:border-amber-600/50 shadow-inner transition-colors resize-y min-h-[280px]"
-              />
-
-              <div className="flex justify-between text-[11px] text-stone-500 mt-1">
-                <span>Liczba znaków: {speechText.length}</span>
-                <span className={currentWordCount > 2000 ? "text-red-400 font-semibold" : ""}>
-                  Orientacyjna liczba słów: {currentWordCount} / 2000
-                </span>
-              </div>
-
-              <button
-                onClick={handleSubmitExam}
-                disabled={evaluating || credits < KOSZT_EGZAMINU}
-                className="w-full py-4 bg-purple-600 hover:bg-purple-500 text-white font-bold rounded-xl text-sm transition-all disabled:opacity-50 shadow-lg cursor-pointer"
-              >
-                {evaluating ? "⏳ Wirtualna Komisja CKE analizuje Twój egzamin..." : `🎙️ Wyślij zestaw do weryfikacji AI (Koszt: ${KOSZT_EGZAMINU} Tokeny)`}
-              </button>
-
-              {evaluating && (
-                <div className="p-4 rounded-2xl bg-purple-950/20 border border-purple-900/30 text-left text-[11px] text-purple-300/95 leading-relaxed font-sans mt-1 animate-pulse">
-                  ⚠️ <strong className="text-purple-400 font-bold">Wirtualna Komisja AI analizuje Twój egzamin. Prosimy o cierpliwość i nieodświeżanie tej strony.</strong> Weryfikacja monologu i analiza obrazu wymagają czasu. Twój pakiet tokenów jest bezpieczny – w przypadku wystąpienia jakiegokolwiek błędu połączenia sieciowego, tokeny zostaną automatycznie zwrócone na Twoje konto.
-                </div>
-              )}
-            </div>
-          </>
-        )}
-
-        {/* KROK 4: REZULTAT OCENY KOMISJI */}
-        {evaluationResult && (
-          <div className="p-6 sm:p-8 rounded-3xl border border-emerald-900/30 bg-[#121614] flex flex-col gap-6 shadow-xl animate-slide-in w-full text-left">
-            
-            <div className="flex flex-col sm:flex-row items-center justify-between border-b border-stone-850 pb-5 gap-4">
-              <div>
-                <h3 className="text-sm sm:text-base font-bold text-stone-100 font-serif flex items-center gap-2">
-                  <span>🎓</span> Oficjalny Protokół Egzaminu Ustnego (Ocena Komisji AI)
-                </h3>
-                <p className="text-[10px] uppercase tracking-widest text-emerald-400 font-semibold mt-0.5">
-                  Przeanalizowano wybrane zadania pomyślnie na podstawie kryteriów CKE
-                </p>
-              </div>
-              <div className="flex flex-col items-center shrink-0">
-                <span className="text-2xl sm:text-3xl font-black text-emerald-400 font-mono tracking-tight bg-stone-950 px-5 py-2.5 rounded-2xl border border-stone-800 shadow-xl">
-                  {evaluationResult.score}
-                </span>
-                <span className={`text-[9px] uppercase font-bold tracking-wider mt-2 px-2.5 py-0.5 rounded-full ${
-                  evaluationResult.status === "ZDANE" 
-                    ? "bg-emerald-950/40 text-emerald-400 border border-emerald-900/30" 
-                    : "bg-red-950/40 text-red-400 border border-red-900/30"
-                }`}>
-                  {evaluationResult.status}
-                </span>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-start">
-              {evaluationResult.details?.map((detail: any, idx: number) => {
-                let formattedPoints = detail.points;
-                if (typeof detail.points === "string") {
-                  const match = detail.points.match(/^(\d+(?:\.\d+)?)\s*\/\s*(\d+)$/);
-                  if (match) {
-                    formattedPoints = `${Math.round(parseFloat(match[1]))}/${match[2]}`;
-                  }
-                }
-
-                return (
-                  <div 
-                    key={idx} 
-                    className="p-5 rounded-2xl bg-stone-950/70 border border-stone-900 hover:border-amber-500/20 transition-all flex flex-col gap-2.5 shadow-sm"
-                  >
-                    <div className="flex items-center justify-between font-bold text-[10px] uppercase tracking-wider text-stone-200 pb-2 border-b border-stone-850">
-                      <span className="flex items-center gap-1.5">
-                        <span className="w-1.5 h-1.5 rounded-full bg-amber-500/80" />
-                        {detail.criterion}
-                      </span>
-                      <span className="text-amber-400 font-mono text-xs px-2 py-0.5 rounded-md bg-stone-900 border border-stone-800 font-bold">
-                        {formattedPoints}
-                      </span>
-                    </div>
-                    <p className="text-[12px] text-stone-300 leading-relaxed font-sans">
-                      {detail.comment}
+                {evaluationResult.imageAnalysis && (
+                  <div className="p-4 rounded-[16px] bg-[var(--surface-2)]/70 border border-[var(--border)]/60">
+                    <h4 className="text-[13px] font-medium text-[var(--accent)] mb-1.5">
+                      Ocena interpretacji materiału (Zadanie 2)
+                    </h4>
+                    <p className="text-[13px] text-[var(--text-muted)] leading-[1.65]">
+                      {evaluationResult.imageAnalysis}
                     </p>
                   </div>
-                );
-              })}
-            </div>
+                )}
+                {evaluationResult.summary && (
+                  <div className="p-4 rounded-[16px] bg-[var(--surface-2)]/70 border border-[var(--border)]/60">
+                    <h4 className="text-[13px] font-medium text-[var(--accent)] mb-1.5">
+                      Podsumowanie komisji
+                    </h4>
+                    <p className="text-[13px] text-[var(--text)] italic leading-[1.65]">
+                      {evaluationResult.summary}
+                    </p>
+                  </div>
+                )}
+              </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {evaluationResult.imageAnalysis && (
-                <div className="p-4 rounded-2xl bg-stone-950/45 border border-stone-900/80">
-                  <h4 className="text-[10px] font-bold text-amber-500 uppercase tracking-widest mb-2 flex items-center gap-1.5">
-                    <span>🔍</span> Ocena interpretacji materiału (Zadanie 2):
+              {evaluationResult.followUpQuestions && evaluationResult.followUpQuestions.length > 0 && (
+                <div className="p-5 rounded-[18px] bg-[var(--surface-2)] border border-[var(--border)]/60 flex flex-col gap-3">
+                  <h4 className="text-[14px] font-serif font-medium text-[var(--text)]">
+                    Pytania dopytujące od komisji
                   </h4>
-                  <p className="text-[11.5px] text-stone-400 leading-relaxed font-sans">{evaluationResult.imageAnalysis}</p>
+                  <div className="grid grid-cols-1 gap-2.5">
+                    {evaluationResult.followUpQuestions.map((question: string, qIdx: number) => (
+                      <div
+                        key={qIdx}
+                        className="p-3.5 rounded-[14px] bg-[var(--surface)] border border-[var(--border)]/50 text-[14px] text-[var(--text)] leading-[1.6] font-serif flex gap-3"
+                      >
+                        <span className="text-[var(--accent)] font-sans font-semibold shrink-0">{qIdx + 1}.</span>
+                        <p className="italic">{question}</p>
+                      </div>
+                    ))}
+                  </div>
                 </div>
               )}
-              {evaluationResult.summary && (
-                <div className="p-4 rounded-2xl bg-stone-950/45 border border-stone-900/80">
-                  <h4 className="text-[10px] font-bold text-[#c68a4c] uppercase tracking-widest mb-2 flex items-center gap-1.5">
-                    <span>💡</span> Podsumowanie komisji:
+
+              {selectedSet && (
+                <div className="p-5 rounded-[18px] bg-[var(--surface-2)] border border-[var(--border)]/60 flex flex-col gap-3.5">
+                  <h4 className="text-[14px] font-serif font-medium text-[var(--accent)]">
+                    Modelowe plany odpowiedzi (wzorzec CKE)
                   </h4>
-                  <p className="text-[11.5px] text-stone-400 italic leading-relaxed font-sans">{evaluationResult.summary}</p>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    {(examMode === "both" || examMode === "public_only") && (
+                      <div
+                        onClick={() =>
+                          handleOpenOutlineModal(
+                            "Zadanie 1 (Pytanie jawne)",
+                            evaluationResult?.modelOutlines?.public ||
+                              selectedSet?.publicQuestion?.model_outline ||
+                              "Brak opracowania."
+                          )
+                        }
+                        className="p-4 rounded-[14px] bg-[var(--surface)] border border-[var(--border)]/60 hover:border-[var(--accent)]/45 cursor-pointer transition-all flex flex-col gap-1.5"
+                      >
+                        <div className="flex items-center justify-between text-[13px]">
+                          <span className="font-medium text-[var(--text)]">Zadanie 1 (pytanie jawne)</span>
+                          <span className="text-[var(--accent)]">Otwórz →</span>
+                        </div>
+                        <p className="text-[13px] text-[var(--text-muted)] italic font-serif line-clamp-3 leading-[1.6]">
+                          {cleanPreviewText(
+                            evaluationResult?.modelOutlines?.public ||
+                              selectedSet?.publicQuestion?.model_outline
+                          )}
+                        </p>
+                      </div>
+                    )}
+                    {(examMode === "both" || examMode === "unseen_only") && (
+                      <div
+                        onClick={() =>
+                          handleOpenOutlineModal(
+                            "Zadanie 2 (Pytanie niejawne)",
+                            evaluationResult?.modelOutlines?.unseen ||
+                              selectedSet?.unseenQuestion?.model_outline ||
+                              "Brak opracowania."
+                          )
+                        }
+                        className="p-4 rounded-[14px] bg-[var(--surface)] border border-[var(--border)]/60 hover:border-[var(--accent)]/45 cursor-pointer transition-all flex flex-col gap-1.5"
+                      >
+                        <div className="flex items-center justify-between text-[13px]">
+                          <span className="font-medium text-[var(--text)]">Zadanie 2 (pytanie niejawne)</span>
+                          <span className="text-[var(--accent)]">Otwórz →</span>
+                        </div>
+                        <p className="text-[13px] text-[var(--text-muted)] italic font-serif line-clamp-3 leading-[1.6]">
+                          {cleanPreviewText(
+                            evaluationResult?.modelOutlines?.unseen ||
+                              selectedSet?.unseenQuestion?.model_outline
+                          )}
+                        </p>
+                      </div>
+                    )}
+                  </div>
                 </div>
               )}
+
+              <p className="text-[13px] text-[var(--text-muted)] leading-[1.6] border-t border-[var(--border)]/50 pt-3">
+                Uwaga: Symulator ocenia odpowiedź rygorystycznie według kryteriów CKE (Formuła 2023). Rzeczywista ocena ludzkiej komisji może być bardziej elastyczna.
+              </p>
             </div>
+          )}
+        </main>
+      </div>
 
-            {evaluationResult.followUpQuestions && evaluationResult.followUpQuestions.length > 0 && (
-              <div className="p-5 rounded-2xl bg-stone-950/60 border border-stone-900 flex flex-col gap-3">
-                <h4 className="text-[10px] font-bold text-stone-200 uppercase tracking-widest flex items-center gap-2">
-                  <span>💬</span> Pytania dopytujące od Komisji (Follow-up):
-                </h4>
-                <p className="text-[9px] text-stone-500 mb-1 leading-normal">
-                  Wzorując się na prawdziwym egzaminie ustnym, komisja zadaje Ci pytania bezpośrednio nawiązujące do Twojego monologu:
-                </p>
-                <div className="grid grid-cols-1 gap-3">
-                  {evaluationResult.followUpQuestions.map((question: string, qIdx: number) => (
-                    <div key={qIdx} className="p-3.5 rounded-xl bg-stone-900/40 border border-stone-850 text-[11.5px] text-stone-300 leading-relaxed font-serif flex gap-3">
-                      <span className="text-amber-500 font-bold shrink-0">{qIdx + 1}.</span>
-                      <p className="italic">{question}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {selectedSet && (
-              <div className="p-5 rounded-2xl bg-stone-950/60 border border-stone-900 flex flex-col gap-4 mt-2">
-                <h4 className="text-[10px] font-bold text-amber-500 uppercase tracking-widest flex items-center gap-2">
-                  <span>📖</span> Modelowe plany odpowiedzi (Wzorzec CKE):
-                </h4>
-                <p className="text-[9px] text-stone-500 mb-1 leading-normal">
-                  Porównaj swoją wypowiedź z oficjalnym schematem odpowiedzi przygotowanym przez egzaminatorów:
-                </p>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                  {(examMode === "both" || examMode === "public_only") && (
-                    <div 
-                      onClick={() => handleOpenOutlineModal(
-                        "Zadanie 1 (Pytanie jawne)", 
-                        evaluationResult?.modelOutlines?.public || selectedSet?.publicQuestion?.model_outline || "Brak opracowania."
-                      )}
-                      className="p-4 rounded-xl bg-stone-900/40 border border-stone-850 text-xs text-stone-400 leading-relaxed cursor-pointer hover:border-amber-500/30 hover:bg-stone-900/80 hover:scale-[1.01] active:scale-[0.99] transition-all duration-300 flex flex-col gap-1.5"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-stone-200">Zadanie 1 (Pytanie jawne):</span>
-                        <span className="text-[9px] uppercase tracking-wider font-extrabold text-amber-500 opacity-60">Kliknij, aby otworzyć 🔍</span>
-                      </div>
-                      <p className="italic font-serif line-clamp-3 mt-1">
-                        {cleanPreviewText(evaluationResult?.modelOutlines?.public || selectedSet?.publicQuestion?.model_outline)}
-                      </p>
-                    </div>
-                  )}
-                  {(examMode === "both" || examMode === "unseen_only") && (
-                    <div 
-                      onClick={() => handleOpenOutlineModal(
-                        "Zadanie 2 (Pytanie niejawne)", 
-                        evaluationResult?.modelOutlines?.unseen || selectedSet?.unseenQuestion?.model_outline || "Brak opracowania."
-                      )}
-                      className="p-4 rounded-xl bg-stone-900/40 border border-stone-800 text-xs text-stone-400 leading-relaxed cursor-pointer hover:border-amber-500/30 hover:bg-stone-900/80 hover:scale-[1.01] active:scale-[0.99] transition-all duration-300 flex flex-col gap-1.5"
-                    >
-                      <div className="flex items-center justify-between">
-                        <span className="font-bold text-stone-200">Zadanie 2 (Pytanie niejawne):</span>
-                        <span className="text-[9px] uppercase tracking-wider font-extrabold text-amber-500 opacity-60">Kliknij, aby otworzyć 🔍</span>
-                      </div>
-                      <p className="italic font-serif line-clamp-3 mt-1">
-                        {cleanPreviewText(evaluationResult?.modelOutlines?.unseen || selectedSet?.unseenQuestion?.model_outline)}
-                      </p>
-                    </div>
-                  )}
-                </div>
-              </div>
-            )}
-
-            <div className="text-[9px] text-stone-500 leading-relaxed font-sans px-1 mt-1 border-t border-stone-900/60 pt-3">
-              * Uwaga: Symulator AI ocenia odpowiedź bardzo rygorystycznie i dosłownie na podstawie kryteriów CKE dla Formuły 2023. Rzeczywista ocena ludzkiej komisji na prawdziwym egzaminie państwowym może różnić się na korzyść zdającego z uwagi na bardziej elastyczną i dynamiczną reakcję podczas rozmowy.
-            </div>
-
-          </div>
-        )}
-
-      </main>
-
-      {/* MODAL PODGLĄDU PEŁNYCH ODPOWIEDZI WZORCOWYCH CKE */}
+      {/* MODAL ODPOWIEDZI WZORCOWYCH */}
       {isOutlineModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fade-in">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/65 backdrop-blur-sm">
           <div className="fixed inset-0" onClick={() => setIsOutlineModalOpen(false)} />
-          <div className={`relative max-w-xl w-full ${currentTheme.cardBg} border ${currentTheme.cardBorder} p-6 sm:p-8 rounded-3xl shadow-2xl z-10 animate-slide-in flex flex-col gap-4 text-left max-h-[85vh] overflow-hidden`}>
-            <div className="flex items-center justify-between border-b border-stone-850 pb-3">
-              <h3 className="text-sm font-bold text-stone-100 font-serif uppercase tracking-wider text-amber-500">
+          <div className="cozy-card relative max-w-xl w-full p-6 sm:p-7 rounded-[24px] z-10 flex flex-col gap-4 text-left max-h-[85vh] overflow-hidden">
+            <div className="flex items-center justify-between border-b border-[var(--border)]/60 pb-3.5">
+              <h3 className="text-lg font-serif font-medium text-[var(--accent)]">
                 {outlineModalTitle}
               </h3>
               <button
-                onClick={() => { playSound("click"); setIsOutlineModalOpen(false); }}
-                className="text-stone-500 hover:text-stone-300 text-sm"
+                onClick={() => {
+                  playSound("click");
+                  setIsOutlineModalOpen(false);
+                }}
+                className="text-[13px] text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
               >
-                ✕ Zamknij
+                Zamknij ✕
               </button>
             </div>
-            <div className="overflow-y-auto pr-1 flex-1 max-h-[60vh] scrollbar-thin scrollbar-thumb-stone-800">
-              <span className="text-[10px] text-stone-500 uppercase tracking-widest font-bold block mb-2">
-                Modelowy konspekt i teza (Wzorzec CKE):
+            <div className="overflow-y-auto scroll-region pr-1 flex-1 max-h-[60vh]">
+              <span className="text-[13px] text-[var(--text-muted)] block mb-2.5">
+                Modelowy konspekt i teza (wzorzec CKE)
               </span>
-              <div className="space-y-1">
-                {formatOutlineContent(outlineModalContent)}
-              </div>
+              <div className="space-y-1">{formatOutlineContent(outlineModalContent)}</div>
             </div>
-            <div className="border-t border-stone-850 pt-3 text-[10px] text-stone-500 italic">
-              * Możesz zaznaczyć i skopiować ten plan do swojego notesu.
-            </div>
+            <p className="border-t border-[var(--border)]/50 pt-3 text-[13px] text-[var(--text-muted)] italic">
+              Możesz zaznaczyć i skopiować ten plan do swojego notesu.
+            </p>
           </div>
         </div>
       )}
-
     </div>
   );
 }

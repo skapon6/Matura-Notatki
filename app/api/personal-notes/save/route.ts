@@ -1,6 +1,7 @@
 import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
+import { checkRateLimit, isTrustedOrigin } from '@/app/lib/security';
 
 /**
  * Czyści i estetycznie formatuje zaznaczony przez ucznia fragment
@@ -33,6 +34,10 @@ function formatAndCleanQuote(rawText: string): string {
 }
 
 export async function POST(request: Request) {
+  if (!isTrustedOrigin(request)) {
+    return NextResponse.json({ error: 'Niedozwolone źródło żądania.' }, { status: 403 });
+  }
+
   const cookieStore = await cookies();
 
   const supabase = createServerClient(
@@ -71,6 +76,14 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Niezalogowany użytkownik' }, { status: 401 });
   }
 
+  const rate = checkRateLimit(`save-quote:${user.id}`, 30, 10 * 60 * 1000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: 'Zbyt wiele zapisów w krótkim czasie. Odczekaj chwilę.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+    );
+  }
+
   try {
     const body = await request.json();
     const rawText = body.text;
@@ -98,9 +111,9 @@ export async function POST(request: Request) {
       );
     }
 
-    // 4. Normalizacja źródła (zapobiega brakom tagu lub błędom wielkości liter)
+    // 4. Normalizacja źródła (z limitem długości)
     const sanitizedSource = typeof rawSource === 'string' && rawSource.trim().length > 0
-      ? rawSource.trim()
+      ? rawSource.trim().slice(0, 120)
       : 'Własny cytat';
 
     // 5. Sprawdzenie limitu 100 cytatów (Head query nie obciąża bazy)
@@ -111,7 +124,8 @@ export async function POST(request: Request) {
       .eq('user_id', user.id);
 
     if (countError) {
-      return NextResponse.json({ error: countError.message }, { status: 500 });
+      console.error('Błąd zliczania cytatów:', countError);
+      return NextResponse.json({ error: 'Nie udało się sprawdzić limitu cytatów.' }, { status: 500 });
     }
 
     if (count !== null && count >= MAX_CYTATOW) {
@@ -135,7 +149,8 @@ export async function POST(request: Request) {
       .single();
 
     if (error) {
-      return NextResponse.json({ error: error.message }, { status: 500 });
+      console.error('Błąd zapisu cytatu:', error);
+      return NextResponse.json({ error: 'Nie udało się zapisać cytatu.' }, { status: 500 });
     }
 
     return NextResponse.json({ success: true, data });

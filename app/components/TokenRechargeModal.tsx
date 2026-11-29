@@ -71,95 +71,85 @@ export const TokenRechargeModal: React.FC<TokenRechargeModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 bg-stone-950/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 z-50 animate-slide-in select-none">
-      
-      {/* Tło klikalne do zamknięcia */}
+    <div
+      className="fixed inset-0 bg-black/65 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 z-50"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Doładuj Tokeny AI"
+    >
       <div className="fixed inset-0" onClick={onClose} />
 
-      <div className={`relative w-full max-w-lg sm:max-w-xl rounded-3xl border ${currentTheme.cardBorder} ${currentTheme.cardBg} flex flex-col p-5 sm:p-7 shadow-2xl ${currentTheme.glow} max-h-[92vh] overflow-hidden`}>
-        
+      <div className="cozy-card relative w-full max-w-lg sm:max-w-xl rounded-[24px] flex flex-col p-6 sm:p-7 max-h-[90vh] overflow-hidden">
         {/* Header */}
-        <div className="flex items-start sm:items-center justify-between pb-3.5 sm:pb-4 border-b border-stone-800/60 mb-4 sm:mb-5 gap-3 shrink-0">
-          <div className="flex items-center gap-2.5 min-w-0">
-            <span className="text-xl sm:text-2xl p-2 rounded-2xl bg-amber-950/40 border border-amber-900/40 shrink-0">🪙</span>
-            <div className="min-w-0">
-              <h2 className="text-base sm:text-lg font-serif font-bold text-stone-100 truncate">Doładuj Tokeny AI</h2>
-              <p className="text-[9.5px] sm:text-[10px] uppercase tracking-widest text-amber-500 font-semibold mt-0.5 line-clamp-1">
-                Wybierz pakiet i odblokuj oceny CKE
-              </p>
-            </div>
+        <div className="flex items-start sm:items-center justify-between pb-4 border-b border-[var(--border)]/60 mb-5 gap-3 shrink-0">
+          <div className="min-w-0">
+            <h2 className="text-xl font-serif font-medium text-[var(--text)] truncate">
+              Doładuj Tokeny AI
+            </h2>
+            <p className="text-[13px] text-[var(--text-muted)] mt-0.5">
+              Wybierz paczkę kredytów do ocen CKE i symulatora ustnego
+            </p>
           </div>
           <button
             onClick={() => {
               playSound("click");
               onClose();
             }}
-            className="p-1.5 sm:p-2 rounded-xl hover:bg-stone-900 text-stone-400 hover:text-stone-200 transition-all border border-stone-800 shrink-0 cursor-pointer"
+            aria-label="Zamknij"
+            className="p-2 rounded-full hover:bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors shrink-0 cursor-pointer"
           >
-            <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
         </div>
 
-        {/* Pakiety – z przewijaniem w razie małego ekranu */}
-        <div className="flex flex-col gap-3 sm:gap-3.5 overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-stone-800">
+        {/* Pakiety */}
+        <div className="flex flex-col gap-3.5 overflow-y-auto scroll-region pr-1">
           {packages.map((pack) => (
             <div
               key={pack.size}
-              className={`p-4 sm:p-5 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 relative ${
-                pack.popular 
-                  ? "border-amber-500/50 bg-amber-950/20 shadow-lg shadow-amber-950/20" 
-                  : "border-stone-800/70 bg-stone-900/30 hover:bg-stone-900/50 hover:border-stone-700/80"
+              className={`p-5 rounded-[18px] border transition-all duration-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 relative ${
+                pack.popular
+                  ? "border-[var(--accent)]/55 bg-[var(--accent-soft)]"
+                  : "border-[var(--border)]/60 bg-[var(--surface-2)]/70 hover:bg-[var(--surface-2)]"
               }`}
             >
-              {pack.popular && (
-                <span className="absolute -top-2.5 right-4 sm:right-6 text-[8px] uppercase tracking-widest text-stone-950 font-black bg-amber-500 px-2 py-0.5 rounded-full border border-amber-400 shadow-sm">
-                  Polecany ⭐
-                </span>
-              )}
-
-              {/* Informacje o pakiecie */}
-              <div className="flex flex-col gap-1 min-w-0">
-                <div className="flex items-center justify-between sm:justify-start gap-2">
-                  <h3 className="text-sm font-bold text-stone-100 font-serif flex items-center gap-1.5">
-                    <span className="text-amber-500 text-base">🪙</span> Pakiet {pack.size} Tokenów
+              <div className="flex flex-col gap-1.5 min-w-0">
+                <div className="flex items-center gap-2.5 flex-wrap">
+                  <h3 className="text-base font-serif font-medium text-[var(--text)]">
+                    Pakiet {pack.size} tokenów
                   </h3>
-                  {/* Cena widoczna na komórce obok tytułu dla przejrzystości */}
-                  <span className="sm:hidden text-xs font-bold font-mono text-amber-400 bg-amber-950/40 px-2 py-0.5 rounded-md border border-amber-900/40">
-                    {pack.price}
-                  </span>
+                  {pack.popular && (
+                    <span className="px-2.5 py-0.5 rounded-full bg-[var(--accent)] text-[var(--bg)] text-[13px] font-semibold">
+                      Polecany
+                    </span>
+                  )}
                 </div>
-                <p className="text-[11px] sm:text-xs text-stone-400 leading-relaxed font-sans">{pack.desc}</p>
+                <p className="text-[13px] text-[var(--text-muted)] leading-[1.6]">
+                  {pack.desc}
+                </p>
               </div>
 
-              {/* Przycisk zakupu – na telefonie pełna szerokość dla wygody kciuka */}
               <button
                 onClick={() => handleRechargeInit(pack.size)}
                 disabled={loadingPack !== null}
-                className={`w-full sm:w-auto px-5 py-2.5 sm:py-3 rounded-xl text-xs font-extrabold transition-all text-center whitespace-nowrap shrink-0 cursor-pointer active:scale-95 ${
-                  pack.popular 
-                    ? "bg-amber-500 text-stone-950 hover:bg-amber-400 shadow-md" 
-                    : "bg-stone-900 border border-stone-800 text-stone-200 hover:bg-stone-800 hover:text-white"
+                className={`w-full sm:w-auto px-5 py-2.5 rounded-full text-[13px] font-semibold transition-all duration-200 text-center whitespace-nowrap shrink-0 cursor-pointer active:scale-[0.98] ${
+                  pack.popular
+                    ? "bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--bg)] shadow-sm"
+                    : "bg-[var(--surface)] border border-[var(--border)] hover:border-[var(--accent)]/50 text-[var(--text)]"
                 } disabled:opacity-50`}
               >
-                {loadingPack === pack.size ? (
-                  <span className="flex items-center justify-center gap-1.5">
-                    <span className="animate-spin text-xs">⏳</span> Przekierowanie...
-                  </span>
-                ) : (
-                  `Kup za ${pack.price}`
-                )}
+                {loadingPack === pack.size ? "Przekierowanie..." : `Kup za ${pack.price}`}
               </button>
             </div>
           ))}
         </div>
 
         {/* Footer info */}
-        <p className="text-center text-[9px] text-stone-500 mt-4 sm:mt-5 uppercase tracking-wider shrink-0">
-          Bezpieczna płatność BLIK / Karta przez Stripe • Kredyty nie wygasają
+        <p className="text-center text-[13px] text-[var(--text-muted)] mt-5 pt-4 border-t border-[var(--border)]/50 shrink-0">
+          Bezpieczna płatność BLIK lub kartą przez Stripe · Kredyty nie wygasają
         </p>
-
       </div>
     </div>
   );

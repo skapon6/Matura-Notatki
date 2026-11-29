@@ -69,43 +69,42 @@ export function ConceptMindMap({
 
   if (loading) {
     return (
-      <div className={`w-full p-8 rounded-2xl ${currentTheme.cardBg} border ${currentTheme.cardBorder} flex justify-center items-center h-64`}>
-        <span className="animate-pulse text-stone-500 font-serif">Układanie notatek... ☕</span>
+      <div className="cozy-card w-full p-8 rounded-[22px] flex justify-center items-center h-64">
+        <span className="text-[var(--text-muted)] font-serif italic text-base">
+          Układanie notatek...
+        </span>
       </div>
     );
   }
 
   return (
-    <div className="flex flex-col lg:flex-row gap-6 w-full animate-fade-in">
-      
+    <div className="flex flex-col lg:flex-row gap-6 w-full">
       {/* LEWA KOLUMNA: Nawigacja i Grid */}
-      <div className="flex-1 flex flex-col gap-6">
-        
-        {/* Nagłówek (usunięto napis "Dane z chmury") */}
+      <div className="flex-1 flex flex-col gap-5 min-w-0">
         <div>
-          <h2 className="text-2xl font-serif text-stone-100 flex items-center gap-2 mb-1">
-            Baza Motywów i Kontekstów 🧠
-          </h2>
-          <p className="text-sm text-stone-400">
+          <h1 className="text-2xl sm:text-3xl font-serif font-medium text-[var(--text)] mb-1">
+            Baza Motywów i Kontekstów
+          </h1>
+          <p className="text-[14px] text-[var(--text-muted)] leading-[1.65]">
             Wybierz kategorię, aby odkryć najważniejsze zagadnienia maturalne.
           </p>
         </div>
 
-        {/* Zakładki (Tabs) */}
-        <div className="flex flex-wrap gap-2 pb-2 border-b border-stone-800/50">
+        {/* Zakładki */}
+        <div className="filter-pill-group gap-2 pb-3 border-b border-[var(--border)]/50">
           {[
-            { id: "epoka", label: "Epoki ⏳" },
-            { id: "motyw", label: "Główne Motywy 📚" },
-            { id: "archetypy", label: "Konteksty i Typy 🎭" },
-            { id: "teoria", label: "Teoria Literatury 📖" },
+            { id: "epoka", label: "Epoki" },
+            { id: "motyw", label: "Główne motywy" },
+            { id: "archetypy", label: "Konteksty i typy" },
+            { id: "teoria", label: "Teoria literatury" },
           ].map((tab) => (
             <button
               key={tab.id}
               onClick={() => handleTabChange(tab.id as any)}
-              className={`px-4 py-2 rounded-xl text-sm font-medium transition-all duration-300 ${
+              className={`px-4 py-1.5 rounded-full text-[13px] font-medium transition-all duration-200 active:scale-[0.98] cursor-pointer ${
                 activeTab === tab.id
-                  ? "bg-amber-900/40 text-amber-500 border border-amber-900/50 shadow-inner"
-                  : `bg-stone-900/30 text-stone-400 border border-transparent hover:bg-stone-900/50 hover:text-stone-300`
+                  ? "bg-[var(--accent)] text-[var(--bg)] font-semibold shadow-[var(--shadow-pill-active)]"
+                  : "bg-[var(--surface-2)]/70 text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
               }`}
             >
               {tab.label}
@@ -113,61 +112,69 @@ export function ConceptMindMap({
           ))}
         </div>
 
-        {/* Kafelki (Grid) */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 max-h-[600px] overflow-y-auto pr-2 custom-scrollbar">
-          {filteredNodes.map((node) => (
-            <button
-              key={node.id}
-              onClick={() => handleNodeSelect(node)}
-              className={`flex flex-col items-start text-left p-4 rounded-xl border transition-all duration-300 ${
-                selectedNode?.id === node.id
-                  ? "bg-stone-800/60 border-amber-700/50 ring-1 ring-amber-700/30"
-                  : `${currentTheme.cardBg} ${currentTheme.cardBorder} hover:border-stone-600 hover:bg-stone-800/40`
-              }`}
-            >
-              <div className="flex items-center gap-3 mb-2">
-                <span className="text-2xl">{node.icon}</span>
-                <h3 className="font-serif font-medium text-stone-200">{node.label}</h3>
-              </div>
-              <p className="text-xs text-stone-500 line-clamp-2 leading-relaxed">
-                {node.description}
-              </p>
-            </button>
-          ))}
+        {/* Kafelki */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 max-h-[620px] overflow-y-auto scroll-region pr-1">
+          {filteredNodes.map((node) => {
+            const isSelected = selectedNode?.id === node.id;
+            return (
+              <button
+                key={node.id}
+                onClick={() => handleNodeSelect(node)}
+                className={`flex flex-col items-start text-left p-5 rounded-[18px] border transition-all duration-200 cursor-pointer ${
+                  isSelected
+                    ? "cozy-note-card border-l-[3px] border-l-[var(--accent)] ring-1 ring-[var(--accent)]/40"
+                    : "cozy-note-card"
+                }`}
+              >
+                <div className="flex items-center gap-2.5 mb-2">
+                  {node.icon && <span className="text-lg opacity-85" aria-hidden="true">{node.icon}</span>}
+                  <h3 className={`font-serif font-medium text-base ${isSelected ? "text-[var(--accent)]" : "text-[var(--text)]"}`}>
+                    {node.label}
+                  </h3>
+                </div>
+                <p className="text-[13px] text-[var(--text-muted)] line-clamp-2 leading-[1.65]">
+                  {node.description}
+                </p>
+              </button>
+            );
+          })}
         </div>
       </div>
 
-      {/* PRAWA KOLUMNA: Szczegóły wybranego kafelka (Sub-concepts) */}
-      <div className="w-full lg:w-[45%] xl:w-[40%] flex flex-col">
+      {/* PRAWA KOLUMNA: Szczegóły wybranego kafelka */}
+      <div className="w-full lg:w-[44%] xl:w-[40%] flex flex-col">
         {selectedNode ? (
-          <div className={`p-6 rounded-2xl border ${currentTheme.cardBorder} bg-stone-900/40 shadow-lg sticky top-6`}>
-            <div className="flex items-center gap-4 mb-4 pb-4 border-b border-stone-800/60">
-              <div className="text-4xl bg-stone-950 p-3 rounded-2xl shadow-inner border border-stone-800/50">
-                {selectedNode.icon}
-              </div>
+          <div className="cozy-card p-6 sm:p-7 rounded-[24px] sticky top-24">
+            <div className="flex items-center gap-3.5 mb-4 pb-4 border-b border-[var(--border)]/60">
+              {selectedNode.icon && (
+                <div className="text-2xl bg-[var(--surface-2)] p-3 rounded-[16px] border border-[var(--border)]/60 shrink-0" aria-hidden="true">
+                  {selectedNode.icon}
+                </div>
+              )}
               <div>
-                <h3 className="text-xl font-serif text-amber-500 mb-1">{selectedNode.label}</h3>
-                <span className="text-xs uppercase tracking-widest text-stone-500 font-semibold">
-                  Podgląd notatki
+                <h2 className="text-xl font-serif font-medium text-[var(--accent)]">
+                  {selectedNode.label}
+                </h2>
+                <span className="text-[13px] text-[var(--text-muted)]">
+                  Podgląd zagadnienia
                 </span>
               </div>
             </div>
 
-            <p className="text-sm text-stone-300 mb-6 leading-relaxed italic">
+            <p className="text-[14px] text-[var(--text)] mb-5 leading-[1.7] italic font-serif">
               {selectedNode.description}
             </p>
 
-            <div className="space-y-4 max-h-[450px] overflow-y-auto pr-2 custom-scrollbar">
+            <div className="space-y-3.5 max-h-[460px] overflow-y-auto scroll-region pr-1">
               {selectedNode.sub_concepts?.map((concept, idx) => (
-                <div 
-                  key={idx} 
-                  className="bg-stone-950/50 border border-stone-800/50 p-4 rounded-xl hover:border-stone-700/60 transition-colors"
+                <div
+                  key={idx}
+                  className="bg-[var(--surface-2)] border border-[var(--border)]/60 p-4 rounded-[16px] hover:border-[var(--accent)]/35 transition-colors"
                 >
-                  <h4 className="text-amber-600/90 font-serif font-medium mb-1 text-sm flex items-center gap-2">
-                    <span className="w-1.5 h-1.5 bg-amber-600/50 rounded-full"></span>
+                  <h4 className="text-[var(--accent)] font-serif font-medium mb-1 text-[15px]">
                     {concept.term}
                   </h4>
-                  <p className="text-xs text-stone-400 leading-relaxed ml-3.5">
+                  <p className="text-[13px] text-[var(--text-muted)] leading-[1.65]">
                     {concept.definition}
                   </p>
                 </div>
@@ -175,15 +182,13 @@ export function ConceptMindMap({
             </div>
           </div>
         ) : (
-          <div className={`h-full min-h-[300px] flex flex-col items-center justify-center p-8 rounded-2xl border ${currentTheme.cardBorder} bg-stone-900/20 border-dashed`}>
-            <span className="text-4xl mb-3 opacity-50 grayscale">📚</span>
-            <p className="text-sm text-stone-500 font-serif text-center">
-              Wybierz temat z listy po lewej stronie,<br/> aby rozwinąć szczegóły.
+          <div className="cozy-card h-full min-h-[300px] flex flex-col items-center justify-center p-8 rounded-[24px] border-dashed">
+            <p className="font-hand text-2xl text-[var(--text)] text-center">
+              Wybierz temat z listy po lewej stronie, aby rozwinąć szczegóły.
             </p>
           </div>
         )}
       </div>
-
     </div>
   );
 }

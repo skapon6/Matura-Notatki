@@ -101,7 +101,8 @@ const escapeRegex = (string: string) => {
 
 export default function OcenianieRozprawekPage() {
   const router = useRouter();
-  const [currentTheme, setCurrentTheme] = useState<any>(getThemeClasses("library"));
+  const [cozyTheme, setCozyTheme] = useState<CozyTheme>("library");
+  const currentTheme = getThemeClasses(cozyTheme);
 
   const {
     lofiActive,
@@ -117,7 +118,7 @@ export default function OcenianieRozprawekPage() {
   useEffect(() => {
     const savedTheme = localStorage.getItem("app_theme") as CozyTheme;
     if (savedTheme) {
-      setCurrentTheme(getThemeClasses(savedTheme));
+      setCozyTheme(savedTheme);
     }
   }, []);
 
@@ -510,9 +511,11 @@ export default function OcenianieRozprawekPage() {
 
   if (checkingAuth) {
     return (
-      <div className="min-h-screen bg-[#14100e] text-stone-200 flex flex-col items-center justify-center p-8">
-        <div className="text-4xl animate-bounce mb-4">🤖</div>
-        <p className="text-sm tracking-widest font-semibold text-stone-400">Łączenie z modułem sztucznej inteligencji...</p>
+      <div
+        data-theme={cozyTheme}
+        className="min-h-dvh bg-[var(--bg)] text-[var(--text-muted)] flex items-center justify-center p-8"
+      >
+        <p className="text-base font-serif italic">Łączenie z modułem analizy...</p>
       </div>
     );
   }
@@ -532,382 +535,418 @@ export default function OcenianieRozprawekPage() {
     : [];
 
   return (
-    <div className={`min-h-screen flex flex-col transition-colors duration-500 ${currentTheme.bg} text-stone-200 font-sans`}>
-      
-      {/* 🌟 DEDYKOWANY NAGŁÓWEK MODUŁU */}
-      <header className={`border-b ${currentTheme.cardBorder} px-4 sm:px-6 py-3.5 flex flex-col md:flex-row items-center justify-between gap-4 md:gap-0 backdrop-blur-md sticky top-0 z-40 transition-colors duration-500 w-full`}>
-        <div className="flex w-full md:w-auto items-center justify-between md:justify-start gap-4">
-          <button
-            onClick={() => {
-              playSound("click");
-              router.push("/");
-            }}
-            className={`flex items-center gap-2 px-3.5 py-1.5 rounded-xl border ${currentTheme.btnBorder} ${currentTheme.cardBg} hover:scale-105 active:scale-95 transition-all text-xs font-medium ${currentTheme.subText} hover:text-stone-100`}
-          >
-            ← Wróć do kącika
-          </button>
-        </div>
+    <div
+      data-theme={cozyTheme}
+      className="relative min-h-dvh flex flex-col transition-colors duration-300 bg-[var(--bg)] text-[var(--text)] font-sans overflow-x-clip"
+    >
+      <div className="lofi-vignette" aria-hidden="true" />
+      <div className="lofi-grain" aria-hidden="true" />
 
-        <div className="hidden md:flex flex-col items-center select-none">
-          <div className="flex items-center gap-2.5">
-            <span className="text-2xl sm:text-3xl">✨</span>
-            <h1 className="text-base sm:text-lg font-bold tracking-wide text-stone-100 font-serif">
+      <div className="relative z-10 flex flex-col min-h-dvh">
+        {/* NAGŁÓWEK MODUŁU */}
+        <header className="sticky top-0 z-40 border-b border-[var(--border)]/60 bg-[var(--bg)]/95 backdrop-blur-md shadow-[0_6px_24px_rgba(10,7,5,0.35)] transition-colors duration-300 w-full">
+          <div className="max-w-[1360px] mx-auto w-full px-4 sm:px-6 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+            <div className="flex w-full md:w-auto items-center justify-between md:justify-start gap-3">
+              <button
+                onClick={() => {
+                  playSound("click");
+                  router.push("/");
+                }}
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--border)]/70 hover:border-[var(--accent)]/40 active:scale-[0.98] transition-all duration-200 text-[13px] font-medium text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+              >
+                ← Wróć do kącika
+              </button>
+              <h1 className="md:hidden text-lg font-serif font-medium text-[var(--text)]">
+                Rozprawki AI
+              </h1>
+            </div>
+
+            <h1 className="hidden md:block text-xl font-serif font-medium tracking-tight text-[var(--text)] select-none">
               Asystent Rozprawek AI
             </h1>
-          </div>
-        </div>
 
-        <div className="flex w-full md:w-auto items-center justify-between md:justify-end gap-3 sm:gap-4 border-t md:border-t-0 border-stone-800/40 pt-3 md:pt-0">
-          <div className={`flex items-center gap-3 sm:gap-4 px-4 py-2 sm:px-5 sm:py-2.5 rounded-2xl border ${currentTheme.btnBorder} ${currentTheme.cardBg} transition-all select-none shadow-md`}>
-            <button type="button" onClick={handlePrevTrack} className="text-stone-400 hover:text-amber-400 p-1 rounded-xl hover:bg-stone-800/40 transition-colors">
-              <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0019 16V8a1 1 0 00-1.6-.8l-5.334 4zM4.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0011 16V8a1 1 0 00-1.6-.8l-5.334 4z" />
+            {/* Vinyl Lo-Fi widget */}
+            <div className="flex items-center gap-1.5 pl-2 pr-2.5 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--border)]/65 shadow-sm select-none">
+              <svg
+                className={`w-6 h-6 shrink-0 ${lofiActive ? "vinyl-spinning" : ""}`}
+                viewBox="0 0 24 24"
+                fill="none"
+                aria-hidden="true"
+              >
+                <circle cx="12" cy="12" r="10.5" fill="#181411" stroke="var(--border)" strokeWidth="1" />
+                <circle cx="12" cy="12" r="7.5" stroke="var(--text-muted)" strokeOpacity="0.22" strokeWidth="0.75" />
+                <circle cx="12" cy="12" r="5" stroke="var(--text-muted)" strokeOpacity="0.18" strokeWidth="0.75" />
+                <circle cx="12" cy="12" r="3.2" fill="var(--accent)" />
+                <circle cx="12" cy="12" r="1" fill="#1c1815" />
               </svg>
-            </button>
-            <button type="button" onClick={toggleLofi} className="flex items-center gap-1.5 sm:gap-2 px-3 py-1 sm:px-4 sm:py-2 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-500 hover:text-amber-400 border border-amber-500/20 transition-all font-semibold text-xs active:scale-95">
-              {lofiActive ? (
-                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+
+              <button
+                type="button"
+                onClick={handlePrevTrack}
+                className="text-[var(--text-muted)] hover:text-[var(--text)] p-1 rounded-full active:scale-[0.95] transition-colors duration-200 cursor-pointer"
+                title="Poprzedni utwór"
+                aria-label="Poprzedni utwór"
+              >
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
                 </svg>
-              ) : (
-                <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 001.555-.832l3.197-2.132a1 1 0 000-1.664z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </button>
+
+              <button
+                type="button"
+                onClick={toggleLofi}
+                className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full transition-all duration-200 active:scale-[0.98] text-[13px] font-medium cursor-pointer ${
+                  lofiActive
+                    ? "bg-[var(--accent-soft)] text-[var(--accent)]"
+                    : "text-[var(--text)] hover:bg-[var(--surface-2)]"
+                }`}
+                aria-label={lofiActive ? "Wstrzymaj muzykę lofi" : "Odtwórz muzykę lofi"}
+              >
+                {lofiActive ? (
+                  <svg className="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <rect x="6" y="5" width="4" height="14" rx="1" />
+                    <rect x="14" y="5" width="4" height="14" rx="1" />
+                  </svg>
+                ) : (
+                  <svg className="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M8 5.14v14l11-7-11-7z" />
+                  </svg>
+                )}
+                <span className="truncate max-w-[100px] md:max-w-[130px]">
+                  {lofiTracks[currentTrackIndex]?.name || "Lofi"}
+                </span>
+              </button>
+
+              <button
+                type="button"
+                onClick={handleNextTrack}
+                className="text-[var(--text-muted)] hover:text-[var(--text)] p-1 rounded-full active:scale-[0.95] transition-colors duration-200 cursor-pointer"
+                title="Następny utwór"
+                aria-label="Następny utwór"
+              >
+                <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
                 </svg>
-              )}
-              <span className="hidden md:inline text-[10px] sm:text-xs tracking-wide">
-                {lofiTracks[currentTrackIndex]?.name || "Lofi"}
-              </span>
-            </button>
-            <button type="button" onClick={handleNextTrack} className="text-stone-400 hover:text-amber-400 p-1 rounded-xl hover:bg-stone-800/40 transition-colors">
-              <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M11.934 12.8a1 1 0 000-1.6l-5.334-4A1 1 0 005 8v8a1 1 0 001.6.8l5.334-4zM19.934 12.8a1 1 0 000-1.6l-5.334-4A1 1 0 0013 8v8a1 1 0 001.6.8l5.334-4z" />
-              </svg>
-            </button>
-            <div className="hidden sm:flex items-center gap-2 sm:gap-2.5 ml-1 border-l border-stone-800/80 pl-2 sm:pl-3">
-              <svg className="w-4 h-4 sm:w-5 sm:h-5 text-stone-500" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 12H3a1 1 0 01-1-1V9a1 1 0 011-1h1.586l3.707-3.707a1 1 0 011.09-.217z" clipRule="evenodd" />
-              </svg>
-              <input 
-                type="range" 
-                min="0" 
-                max="1" 
-                step="0.05" 
-                value={lofiVolume} 
-                onChange={(e) => handleVolumeChange(parseFloat(e.target.value))}
-                className="w-14 sm:w-16 md:w-20 h-1 bg-stone-850 rounded-lg appearance-none cursor-pointer accent-amber-500 focus:outline-none"
-                style={{ WebkitAppearance: "none" }}
-              />
+              </button>
+
+              <div className="hidden sm:flex items-center ml-1 border-l border-[var(--border)]/70 pl-2">
+                <input
+                  type="range"
+                  min="0"
+                  max="1"
+                  step="0.05"
+                  value={lofiVolume}
+                  onChange={(e) => handleVolumeChange(parseFloat(e.target.value))}
+                  aria-label="Głośność muzyki w tle"
+                  className="w-14 h-1 rounded-full cursor-pointer accent-[var(--accent)]"
+                />
+              </div>
             </div>
           </div>
-        </div>
-      </header>
+        </header>
 
-      <div className="flex-1 flex flex-col items-center p-4 sm:p-6 w-full">
-        {notification && (
-          <div className={`fixed top-6 right-6 z-50 px-5 py-4 rounded-2xl border shadow-2xl backdrop-blur-md max-w-sm ${
-            notification.type === "success" ? "bg-emerald-950/90 border-emerald-500/30 text-emerald-200" : "bg-red-950/90 border-red-500/30 text-red-200"
-          }`}>
-            <p className="text-xs font-semibold leading-relaxed pr-2">{notification.message}</p>
-          </div>
-        )}
+        <div className="flex-1 flex flex-col items-center px-4 sm:px-6 py-6 w-full">
+          {notification && (
+            <div
+              className={`fixed top-20 right-6 z-50 px-5 py-3.5 rounded-[16px] border shadow-xl backdrop-blur-md max-w-sm ${
+                notification.type === "success"
+                  ? "bg-[var(--surface)] border-[var(--accent-2)]/60 text-[var(--text)]"
+                  : "bg-[var(--surface)] border-[var(--danger)]/60 text-[var(--text)]"
+              }`}
+            >
+              <p className="text-[13px] font-medium leading-relaxed">{notification.message}</p>
+            </div>
+          )}
 
-        {/* MODAL TEMATÓW CKE */}
-        {isTopicModalOpen && (
-          <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-fade-in">
-            <div className="bg-[#181311] border border-stone-800 rounded-3xl p-5 sm:p-7 max-w-3xl w-full shadow-2xl flex flex-col gap-5 max-h-[90vh] overflow-hidden">
-              
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-stone-800/80 pb-4 gap-4">
-                <div className="flex items-center gap-3">
-                  <span className="text-2xl sm:text-3xl p-2 rounded-2xl bg-amber-950/40 border border-amber-900/40">📜</span>
+          {/* MODAL TEMATÓW CKE */}
+          {isTopicModalOpen && (
+            <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/65 backdrop-blur-sm">
+              <div className="fixed inset-0" onClick={() => setIsTopicModalOpen(false)} />
+              <div className="cozy-card relative rounded-[24px] p-6 sm:p-7 max-w-3xl w-full flex flex-col gap-5 max-h-[90vh] overflow-hidden">
+                <div className="flex flex-col sm:flex-row sm:items-center justify-between border-b border-[var(--border)]/60 pb-4 gap-4">
                   <div>
-                    <h3 className="text-base sm:text-lg font-bold font-serif text-stone-100">Baza Oficjalnych Tematów CKE</h3>
-                    <p className="text-[11px] text-stone-400">Wybierz gotowy temat maturalny, aby przeanalizować pracę</p>
+                    <h3 className="text-xl font-serif font-medium text-[var(--text)]">
+                      Baza oficjalnych tematów CKE
+                    </h3>
+                    <p className="text-[13px] text-[var(--text-muted)] mt-0.5">
+                      Wybierz gotowy temat maturalny do analizy
+                    </p>
+                  </div>
+
+                  <div className="relative w-full sm:w-64">
+                    <input
+                      type="text"
+                      placeholder="Szukaj (np. bunt, praca)..."
+                      value={topicSearch}
+                      onChange={(e) => setTopicSearch(e.target.value)}
+                      className="w-full bg-[var(--surface-2)] border border-[var(--border)]/75 rounded-[12px] py-2 pl-3.5 pr-8 text-[13px] text-[var(--text)] placeholder:text-[var(--text-muted)]/70 focus:outline-none focus:border-[var(--accent)]"
+                    />
+                    {topicSearch && (
+                      <button
+                        onClick={() => setTopicSearch("")}
+                        className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)] hover:text-[var(--text)] text-[13px] cursor-pointer"
+                      >
+                        ✕
+                      </button>
+                    )}
                   </div>
                 </div>
 
-                <div className="relative w-full sm:w-64">
-                  <span className="absolute left-3 top-1/2 -translate-y-1/2 text-stone-500 text-xs">🔍</span>
-                  <input
-                    type="text"
-                    placeholder="Szukaj (np. bunt, praca)..."
-                    value={topicSearch}
-                    onChange={(e) => setTopicSearch(e.target.value)}
-                    className="w-full bg-stone-950 border border-stone-800 rounded-xl py-2 pl-8 pr-8 text-xs text-stone-200 placeholder-stone-600 focus:outline-none focus:border-amber-600/75 transition-all font-sans"
-                  />
-                  {topicSearch && (
-                    <button onClick={() => setTopicSearch("")} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-500 hover:text-stone-300 text-xs">✕</button>
+                {!topicSearch && (
+                  <div className="flex items-center justify-between gap-2 overflow-x-auto pb-2 border-b border-[var(--border)]/50">
+                    <div className="flex gap-2">
+                      {OFFICIAL_CKE_YEARS.map((y) => (
+                        <button
+                          key={y.year}
+                          onClick={() => setActiveYearTab(y.year)}
+                          className={`px-4 py-1.5 rounded-full text-[13px] font-medium transition-all shrink-0 cursor-pointer active:scale-[0.98] ${
+                            activeYearTab === y.year
+                              ? "bg-[var(--accent)] text-[var(--bg)] font-semibold shadow-[var(--shadow-pill-active)]"
+                              : "bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)]"
+                          }`}
+                        >
+                          Matura {y.year}
+                        </button>
+                      ))}
+                    </div>
+                    <span className="text-[13px] text-[var(--text-muted)] hidden md:inline-block">
+                      {currentYearData?.formula}
+                    </span>
+                  </div>
+                )}
+
+                <div className="flex flex-col gap-5 overflow-y-auto scroll-region pr-1 max-h-[60vh]">
+                  {topicSearch ? (
+                    <div className="space-y-4">
+                      <p className="text-[13px] text-[var(--text-muted)]">
+                        Wyniki dla frazy: <strong className="text-[var(--accent)]">„{topicSearch}”</strong>
+                      </p>
+                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        {OFFICIAL_CKE_YEARS.flatMap(y => y.topics.map(t => ({ ...t, year: y.year })))
+                          .filter(t => t.text.toLowerCase().includes(topicSearch.toLowerCase()))
+                          .map((t, idx) => (
+                            <div
+                              key={idx}
+                              onClick={() => handleSelectCkeTopic(t.text)}
+                              className="p-4 rounded-[16px] bg-[var(--surface-2)] border border-[var(--border)]/60 hover:border-[var(--accent)]/50 transition-all cursor-pointer flex flex-col justify-between gap-2.5"
+                            >
+                              <span className="text-[13px] text-[var(--accent)] font-medium">
+                                Matura {t.year} · {t.session.split(" ")[0]}
+                              </span>
+                              <p className="text-[14px] text-[var(--text)] font-serif leading-[1.6]">„{t.text}”</p>
+                            </div>
+                          ))}
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="space-y-5">
+                      {[
+                        { key: "Maj", label: "Sesja główna (Maj)" },
+                        { key: "Czerwiec", label: "Sesja dodatkowa (Czerwiec)" },
+                        { key: "Sierpień", label: "Sesja poprawkowa (Sierpień)" },
+                      ].map((sess) => {
+                        const list = currentYearData?.topics.filter((t) => t.session.includes(sess.key)) || [];
+                        if (list.length === 0) return null;
+                        return (
+                          <div key={sess.key}>
+                            <h4 className="text-[13px] font-medium text-[var(--accent)] mb-2.5 px-1">
+                              {sess.label}
+                            </h4>
+                            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                              {list.map((t, idx) => (
+                                <div
+                                  key={idx}
+                                  onClick={() => handleSelectCkeTopic(t.text)}
+                                  className="p-4 rounded-[16px] bg-[var(--surface-2)] border border-[var(--border)]/60 hover:border-[var(--accent)]/50 transition-all cursor-pointer flex flex-col justify-between gap-2"
+                                >
+                                  <span className="text-[13px] text-[var(--text-muted)]">{t.number}</span>
+                                  <p className="text-[14px] text-[var(--text)] font-serif leading-[1.6]">„{t.text}”</p>
+                                </div>
+                              ))}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
                   )}
                 </div>
-              </div>
 
-              {!topicSearch && (
-                <div className="flex items-center justify-between gap-2 overflow-x-auto pb-1 border-b border-stone-800/50">
-                  <div className="flex gap-2">
-                    {OFFICIAL_CKE_YEARS.map((y) => (
-                      <button
-                        key={y.year}
-                        onClick={() => setActiveYearTab(y.year)}
-                        className={`px-4 py-2 rounded-xl text-xs font-bold transition-all shrink-0 flex items-center gap-2 ${
-                          activeYearTab === y.year
-                            ? "bg-[#c68a4c] text-stone-950 shadow-lg scale-102 font-serif"
-                            : "bg-stone-900/60 border border-stone-800 text-stone-400 hover:text-stone-200 hover:bg-stone-800"
-                        }`}
-                      >
-                        <span>Matura {y.year}</span>
-                      </button>
-                    ))}
-                  </div>
-                  <span className="text-[10px] text-amber-500/80 font-mono tracking-widest hidden md:inline-block">
-                    {currentYearData?.formula}
-                  </span>
+                <div className="border-t border-[var(--border)]/60 pt-3.5 flex justify-between items-center text-[13px] text-[var(--text-muted)]">
+                  <span>Oficjalne arkusze CKE</span>
+                  <button
+                    onClick={() => setIsTopicModalOpen(false)}
+                    className="px-4 py-1.5 rounded-full bg-[var(--surface-2)] hover:text-[var(--text)] border border-[var(--border)]/70 transition-colors cursor-pointer"
+                  >
+                    Zamknij
+                  </button>
                 </div>
-              )}
+              </div>
+            </div>
+          )}
 
-              <div className="flex flex-col gap-4 overflow-y-auto pr-1 max-h-[60vh]">
-                {topicSearch ? (
-                  <div className="space-y-4">
-                    <p className="text-[11px] text-stone-400">Wyniki wyszukiwania dla frazy: <strong className="text-amber-400">„{topicSearch}”</strong></p>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                      {OFFICIAL_CKE_YEARS.flatMap(y => y.topics.map(t => ({ ...t, year: y.year }))).filter(t => t.text.toLowerCase().includes(topicSearch.toLowerCase())).map((t, idx) => (
-                        <div
-                          key={idx}
-                          onClick={() => handleSelectCkeTopic(t.text)}
-                          className="p-4 rounded-2xl bg-stone-900/40 border border-stone-800 hover:border-amber-600/60 transition-all cursor-pointer group flex flex-col justify-between gap-3"
-                        >
-                          <span className="text-[9px] uppercase font-bold tracking-wider px-2 py-0.5 rounded-md bg-amber-950/60 text-amber-400 border border-amber-900/40 w-max">
-                            Matura {t.year} • {t.session.split(" ")[0]}
-                          </span>
-                          <p className="text-xs sm:text-[13px] text-stone-100 font-serif leading-relaxed">„{t.text}”</p>
-                        </div>
-                      ))}
+          {/* KARTA GŁÓWNA */}
+          <div className="cozy-card max-w-[1200px] w-full rounded-[24px] p-6 sm:p-8 mt-2 mb-10 flex flex-col gap-6">
+            <div className="p-4 rounded-[16px] bg-[var(--surface-2)] border border-[var(--border)]/60 flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <p className="text-[14px] font-medium text-[var(--text)]">Stan Twojego konta</p>
+                <p className="text-[13px] text-[var(--text-muted)] hidden sm:block">
+                  Każda analiza lub wygenerowanie wzorca pobiera 1 token.
+                </p>
+              </div>
+              <span className="text-[13px] font-medium tabular-nums px-3.5 py-1.5 rounded-full bg-[var(--accent-soft)] border border-[var(--accent)]/30 text-[var(--accent)]">
+                Pozostało ocen: {creditsRemaining}
+              </span>
+            </div>
+
+            {/* SIATKA: 8 KOLUMN NA EDYTOR, 4 KOLUMNY NA WYNIKI */}
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-7">
+              <div className="lg:col-span-8 flex flex-col gap-5">
+                <div>
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2.5">
+                    <label className="text-[13px] font-medium text-[var(--text-muted)]">
+                      Temat Twojej rozprawki
+                    </label>
+
+                    <button
+                      type="button"
+                      onClick={() => setIsTopicModalOpen(true)}
+                      disabled={isAnalyzing || isGenerating || analysisResult !== null}
+                      className="self-start sm:self-auto px-3.5 py-1.5 rounded-full bg-[var(--surface-2)] border border-[var(--border)]/70 hover:border-[var(--accent)]/50 text-[var(--accent)] text-[13px] font-medium transition-colors cursor-pointer disabled:opacity-50"
+                    >
+                      Wybierz z bazy CKE (2023–2026) ▾
+                    </button>
+                  </div>
+
+                  <textarea
+                    rows={2}
+                    placeholder="Wpisz temat rozprawki lub wybierz z bazy CKE..."
+                    value={selectedTopic}
+                    onChange={(e) => setSelectedTopic(e.target.value)}
+                    disabled={isAnalyzing || isGenerating || analysisResult !== null}
+                    className="w-full bg-[var(--surface-2)] border border-[var(--border)]/75 rounded-[18px] p-5 text-lg sm:text-xl text-[var(--text)] font-serif font-medium leading-relaxed placeholder:text-[var(--text-muted)]/60 focus:outline-none focus:border-[var(--accent)] disabled:opacity-60 disabled:cursor-not-allowed transition-colors resize-none min-h-[92px]"
+                  />
+                </div>
+
+                {/* TRYB WYBORU GENEROWANIA ROZPRAWKI */}
+                <div
+                  onClick={() => {
+                    if (isAnalyzing || isGenerating || analysisResult !== null) return;
+                    const newState = !isGenerationMode;
+                    setIsGenerationMode(newState);
+                    if (newState) {
+                      setEssayText("");
+                      setGeneratedContexts([]);
+                      setAnalysisResult(null);
+                      setIsGeneratedByAi(false);
+                    }
+                  }}
+                  className={`flex items-center gap-3.5 p-4 rounded-[16px] border transition-all duration-200 cursor-pointer select-none ${
+                    isGenerationMode
+                      ? "bg-[var(--accent-soft)] border-[var(--accent)]/50"
+                      : "bg-[var(--surface-2)]/70 border-[var(--border)]/60 hover:bg-[var(--surface-2)]"
+                  } ${(isAnalyzing || isGenerating || analysisResult !== null) ? "opacity-50 cursor-not-allowed" : ""}`}
+                >
+                  <div
+                    className={`w-5 h-5 rounded-md border flex items-center justify-center transition-all shrink-0 ${
+                      isGenerationMode
+                        ? "bg-[var(--accent)] border-[var(--accent)] text-[var(--bg)]"
+                        : "bg-[var(--surface)] border-[var(--border)]"
+                    }`}
+                  >
+                    {isGenerationMode && (
+                      <svg className="w-3.5 h-3.5 stroke-[3]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                      </svg>
+                    )}
+                  </div>
+
+                  <div className="flex flex-col gap-0.5">
+                    <span className={`text-[14px] font-medium ${isGenerationMode ? "text-[var(--accent)]" : "text-[var(--text)]"}`}>
+                      Tryb generowania wzorca przez AI
+                    </span>
+                    <p className="text-[13px] text-[var(--text-muted)] leading-[1.6]">
+                      Zamiast oceniać Twoją pracę, asystent napisze dla Ciebie przykładową rozprawkę maturalną na ten temat.
+                    </p>
+                  </div>
+                </div>
+
+                {analysisResult && (
+                  <div className="flex border-b border-[var(--border)]/60 gap-2">
+                    <button
+                      onClick={() => setActiveTab("write")}
+                      className={`px-4 py-2 text-[13px] font-medium transition-colors cursor-pointer ${
+                        activeTab === "write"
+                          ? "text-[var(--accent)] border-b-2 border-[var(--accent)]"
+                          : "text-[var(--text-muted)] hover:text-[var(--text)]"
+                      }`}
+                    >
+                      Edytor tekstu (zablokowany)
+                    </button>
+                    <button
+                      onClick={() => setActiveTab("preview")}
+                      className={`px-4 py-2 text-[13px] font-medium transition-colors cursor-pointer ${
+                        activeTab === "preview"
+                          ? "text-[var(--accent-2)] border-b-2 border-[var(--accent-2)]"
+                          : "text-[var(--text-muted)] hover:text-[var(--text)]"
+                      }`}
+                    >
+                      Podgląd korekt i błędów
+                    </button>
+                  </div>
+                )}
+
+                {activeTab === "write" ? (
+                  <div>
+                    <textarea
+                      ref={textareaRef}
+                      placeholder={
+                        isGenerationMode
+                          ? "Tryb generowania jest włączony. Wpisz temat powyżej i kliknij przycisk generowania."
+                          : "Wklej tutaj treść swojej rozprawki (minimum 50 słów)..."
+                      }
+                      value={essayText}
+                      onChange={(e) => {
+                        setEssayText(e.target.value);
+                        setIsGeneratedByAi(false);
+                        e.target.style.height = "auto";
+                        e.target.style.height = `${e.target.scrollHeight}px`;
+                      }}
+                      disabled={isAnalyzing || isGenerating || isGenerationMode || analysisResult !== null}
+                      className="w-full min-h-[380px] bg-[var(--surface-2)] border border-[var(--border)]/75 rounded-[18px] p-6 sm:p-7 text-base sm:text-lg text-[var(--text)] font-serif leading-[1.75] placeholder:text-[var(--text-muted)]/60 focus:outline-none focus:border-[var(--accent)] disabled:opacity-60 disabled:cursor-not-allowed transition-colors resize-none overflow-hidden"
+                    />
+
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between text-[13px] text-[var(--text-muted)] mt-2.5 px-1 gap-1">
+                      <span className={essayText.length > 10000 ? "text-[var(--danger)] font-medium" : ""}>
+                        Znaków: <strong className="tabular-nums text-[var(--text)]">{essayText.length}</strong> / 10 000
+                      </span>
+                      <span
+                        className={
+                          currentWordCount < 300
+                            ? "text-[var(--accent)]"
+                            : currentWordCount > 1500
+                              ? "text-[var(--danger)] font-medium"
+                              : "text-[var(--accent-2)] font-medium"
+                        }
+                      >
+                        Słów: <strong className="tabular-nums">{currentWordCount}</strong> / 1500
+                        {currentWordCount < 300 && (
+                          <span className="ml-1.5 text-[var(--text-muted)]">(min. 300 wymagane do CKE)</span>
+                        )}
+                      </span>
                     </div>
                   </div>
                 ) : (
-                  <div className="space-y-6">
-                    <div>
-                      <h4 className="text-[11px] uppercase tracking-widest text-amber-400 font-bold mb-2 px-1 flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-amber-400"></span> Sesja Główna (Maj)
-                      </h4>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                        {currentYearData?.topics.filter(t => t.session.includes("Maj")).map((t, idx) => (
-                          <div
-                            key={idx}
-                            onClick={() => handleSelectCkeTopic(t.text)}
-                            className="p-4 rounded-2xl bg-stone-900/40 border border-stone-800/80 hover:border-amber-500/60 transition-all cursor-pointer group flex flex-col justify-between gap-3 shadow-sm"
-                          >
-                            <span className="text-[9px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-amber-950/60 text-amber-300 border border-amber-800/40 w-max">{t.number}</span>
-                            <p className="text-xs sm:text-[13px] text-stone-100 font-serif leading-relaxed">„{t.text}”</p>
-                          </div>
-                        ))}
-                      </div>
+                  <div className="bg-[var(--surface-2)] border border-[var(--border)]/75 rounded-[18px] p-6 min-h-[380px]">
+                    <div className="mb-5 border-b border-[var(--border)]/50 pb-3 flex justify-between items-center text-[13px]">
+                      <span className="text-[var(--accent-2)] font-medium">Zweryfikowana treść</span>
+                      <span className="text-[var(--text-muted)]">Najedź kursorem na zaznaczony błąd</span>
                     </div>
-
-                    {currentYearData?.topics.some(t => t.session.includes("Czerwiec")) && (
-                      <div>
-                        <h4 className="text-[11px] uppercase tracking-widest text-sky-400 font-bold mb-2 px-1 flex items-center gap-2">
-                          <span className="w-2 h-2 rounded-full bg-sky-400"></span> Sesja Dodatkowa (Czerwiec)
-                        </h4>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                          {currentYearData?.topics.filter(t => t.session.includes("Czerwiec")).map((t, idx) => (
-                            <div
-                              key={idx}
-                              onClick={() => handleSelectCkeTopic(t.text)}
-                              className="p-4 rounded-2xl bg-stone-900/40 border border-stone-800/80 hover:border-sky-500/60 transition-all cursor-pointer group flex flex-col justify-between gap-3 shadow-sm"
-                            >
-                              <span className="text-[9px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-sky-950/60 text-sky-300 border border-sky-800/40 w-max">{t.number}</span>
-                              <p className="text-xs sm:text-[13px] text-stone-100 font-serif leading-relaxed">„{t.text}”</p>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
-
-                    {currentYearData?.topics.some(t => t.session.includes("Sierpień")) && (
-                      <div>
-                        <h4 className="text-[11px] uppercase tracking-widest text-orange-400 font-bold mb-2 px-1 flex items-center gap-2">
-                          <span className="w-2 h-2 rounded-full bg-orange-400"></span> Sesja Poprawkowa (Sierpień)
-                        </h4>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                          {currentYearData?.topics.filter(t => t.session.includes("Sierpień")).map((t, idx) => (
-                            <div
-                              key={idx}
-                              onClick={() => handleSelectCkeTopic(t.text)}
-                              className="p-4 rounded-2xl bg-stone-900/40 border border-stone-800/80 hover:border-orange-500/60 transition-all cursor-pointer group flex flex-col justify-between gap-3 shadow-sm"
-                            >
-                              <span className="text-[9px] uppercase font-bold tracking-wider px-2.5 py-0.5 rounded-full bg-orange-950/60 text-orange-300 border border-orange-800/40 w-max">{t.number}</span>
-                              <p className="text-xs sm:text-[13px] text-stone-100 font-serif leading-relaxed">„{t.text}”</p>
-                            </div>
-                          ))}
-                        </div>
-                      </div>
-                    )}
+                    {renderHighlightedText()}
                   </div>
                 )}
-              </div>
 
-              <div className="border-t border-stone-800/80 pt-3 flex justify-between items-center text-[11px] text-stone-500">
-                <span>Wszystkie tematy pochodzą z oficjalnych arkuszy CKE</span>
-                <button onClick={() => setIsTopicModalOpen(false)} className="px-4 py-2 rounded-xl bg-stone-900 hover:bg-stone-800 border border-stone-800 text-stone-300 text-xs font-semibold">Zamknij</button>
-              </div>
-
-            </div>
-          </div>
-        )}
-
-        {/* 🌟 KARTA GŁÓWNA - MAX-W-[1200PX] */}
-        <div className={`max-w-[1200px] w-full ${currentTheme.cardBg} border ${currentTheme.cardBorder} rounded-3xl p-6 sm:p-10 shadow-2xl mt-8 mb-12 flex flex-col gap-6 transition-colors duration-500`}>
-          
-          <div className="p-4 rounded-2xl bg-stone-950/40 border border-stone-800/60 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <span className="text-2xl">📊</span>
-              <div>
-                <p className="text-xs font-bold text-stone-300">Stan Twojego konta:</p>
-                <p className="text-[11px] text-stone-500 hidden sm:block">Używasz bezpiecznego systemu tokenów edukacyjnych.</p>
-              </div>
-            </div>
-            <span className="text-sm font-bold font-mono px-3.5 py-2 rounded-xl bg-amber-950/40 text-amber-400 border border-amber-900/50">
-              Pozostało ocen: {creditsRemaining}
-            </span>
-          </div>
-
-          {/* 🌟 SIATKA: 8 KOLUMN NA EDYTOR, 4 KOLUMNY NA WYNIKI */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-            <div className="lg:col-span-8 flex flex-col gap-5">
-              
-              <div>
-                <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-                  <label className="text-xs uppercase tracking-widest text-amber-500 font-semibold">
-                    Temat Twojej rozprawki
-                  </label>
-                  
-                  <button
-                    type="button"
-                    onClick={() => setIsTopicModalOpen(true)}
-                    disabled={isAnalyzing || isGenerating || analysisResult !== null}
-                    className="self-start sm:self-auto flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#231b16] border border-amber-800/40 hover:border-amber-500/70 text-[#c68a4c] text-[11px] font-bold transition-all shadow-sm cursor-pointer disabled:opacity-50"
-                  >
-                    <span>📚</span>
-                    <span>Wybierz z bazy CKE (2023–2026) ▾</span>
-                  </button>
-                </div>
-
-                {/* 🌟 POWIĘKSZONY, MASYWNY TEMAT */}
-                <textarea 
-                  rows={2}
-                  placeholder="Wpisz temat rozprawki lub wybierz z bazy CKE..."
-                  value={selectedTopic}
-                  onChange={(e) => setSelectedTopic(e.target.value)}
-                  disabled={isAnalyzing || isGenerating || analysisResult !== null}
-                  className="w-full bg-stone-900/50 hover:bg-stone-900/70 focus:bg-stone-900/90 border border-stone-800 rounded-2xl p-5 sm:p-6 text-lg sm:text-xl text-stone-100 font-serif font-black leading-relaxed focus:outline-none focus:border-amber-500/70 focus:ring-1 focus:ring-amber-500/30 disabled:opacity-60 disabled:cursor-not-allowed shadow-inner transition-all resize-none min-h-[96px]"
-                />
-              </div>
-
-              {/* TRYB WYBORU GENEROWANIA ROZPRAWKI */}
-              <div 
-                onClick={() => {
-                  if (isAnalyzing || isGenerating || analysisResult !== null) return;
-                  const newState = !isGenerationMode;
-                  setIsGenerationMode(newState);
-                  if (newState) {
-                    setEssayText(""); 
-                    setGeneratedContexts([]);
-                    setAnalysisResult(null);
-                    setIsGeneratedByAi(false);
-                  }
-                }}
-                className={`group relative flex items-center gap-3.5 p-4 rounded-2xl border transition-all cursor-pointer select-none ${
-                  isGenerationMode 
-                    ? "bg-amber-950/20 border-amber-500/50 shadow-[0_0_15px_rgba(245,158,11,0.1)]" 
-                    : "bg-stone-900/40 border-stone-800/80 hover:border-stone-700 hover:bg-stone-900/70"
-                } ${(isAnalyzing || isGenerating || analysisResult !== null) ? "opacity-50 cursor-not-allowed" : ""}`}
-              >
-                <div className={`w-5 h-5 rounded-lg border flex items-center justify-center transition-all shrink-0 ${
-                  isGenerationMode 
-                    ? "bg-[#c68a4c] border-amber-400 text-stone-950 shadow-sm scale-105" 
-                    : "bg-stone-950 border-stone-700 group-hover:border-stone-500"
-                }`}>
-                  {isGenerationMode && (
-                    <svg className="w-3.5 h-3.5 stroke-[3]" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                    </svg>
-                  )}
-                </div>
-
-                <div className="flex flex-col gap-0.5">
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm">💡</span>
-                    <span className={`text-xs font-bold transition-colors ${isGenerationMode ? "text-amber-300" : "text-stone-200"}`}>
-                      Tryb generowania wzorca przez AI
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-stone-400 leading-relaxed">
-                    Zamiast oceniać Twoją pracę, sztuczna inteligencja napisze dla Ciebie idealną rozprawkę maturalną na ten temat.
-                  </p>
-                </div>
-              </div>
-
-              {analysisResult && (
-                <div className="flex border-b border-stone-800 gap-2 mb-1">
-                  <button onClick={() => setActiveTab("write")} className={`px-4 py-2 text-xs font-semibold uppercase ${activeTab === "write" ? "text-[#c68a4c] border-b-2 border-[#c68a4c]" : "text-stone-500"}`}>✍ Edytor tekstu (Zablokowany)</button>
-                  <button onClick={() => setActiveTab("preview")} className={`px-4 py-2 text-xs font-semibold uppercase ${activeTab === "preview" ? "text-emerald-400 border-b-2 border-emerald-400" : "text-stone-500"}`}>🔍 Podgląd korekt i błędów</button>
-                </div>
-              )}
-
-              {activeTab === "write" ? (
-                <div>
-                  <textarea
-                    ref={textareaRef}
-                    placeholder={
-                      isGenerationMode 
-                        ? "Opcja generowania jest włączona. Wpisz temat powyżej i kliknij przycisk generowania." 
-                        : "Wklej tutaj treść swojej rozprawki (minimum 50 słów)..."
-                    }
-                    value={essayText}
-                    onChange={(e) => {
-                      setEssayText(e.target.value);
-                      setIsGeneratedByAi(false);
-                      e.target.style.height = "auto";
-                      e.target.style.height = `${e.target.scrollHeight}px`;
-                    }}
-                    disabled={isAnalyzing || isGenerating || isGenerationMode || analysisResult !== null}
-                    className="w-full min-h-[400px] bg-stone-900/50 hover:bg-stone-900/70 focus:bg-stone-900/90 border border-stone-800 rounded-2xl p-6 sm:p-8 text-base sm:text-lg text-stone-200 font-serif leading-loose focus:outline-none focus:border-amber-600/50 disabled:opacity-60 disabled:cursor-not-allowed shadow-inner transition-colors resize-none overflow-hidden"
-                  />
-
-                  {/* 🌟 DYNAMICZNY LICZNIK SŁÓW I ZNAKÓW NA ŻYWO */}
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between text-xs text-stone-400 mt-2 px-1 gap-1">
-                    <span className={essayText.length > 10000 ? "text-red-400 font-bold" : "text-stone-400"}>
-                      Znaków: <strong className="font-mono text-stone-200">{essayText.length}</strong> / 10 000
-                    </span>
-                    <span className={
-                      currentWordCount < 300 
-                        ? "text-amber-400/90 font-medium" 
-                        : currentWordCount > 1500 
-                        ? "text-red-400 font-bold" 
-                        : "text-emerald-400/90 font-medium"
-                    }>
-                      Słów: <strong className="font-mono">{currentWordCount}</strong> / 1500 
-                      {currentWordCount < 300 && (
-                        <span className="text-[10px] ml-1 text-amber-500/80">
-                          (min. 300 wymagane do CKE)
-                        </span>
-                      )}
-                    </span>
-                  </div>
-                </div>
-              ) : (
-                <div className="bg-stone-950/40 border border-stone-800 rounded-2xl p-6 min-h-[400px] shadow-inner">
-                  <div className="mb-5 border-b border-stone-900 pb-3 flex justify-between items-center">
-                    <span className="text-xs uppercase tracking-widest text-emerald-400 font-semibold">Zweryfikowana treść:</span>
-                    <span className="text-[10px] text-stone-500">Najedź myszką na błąd</span>
-                  </div>
-                  {renderHighlightedText()}
-                </div>
-              )}
-
-              {/* PRZYCISKI AKCJI */}
-              {analysisResult ? (
-                <div className="flex flex-col gap-2.5 w-full animate-slide-in mt-2">
+                {/* PRZYCISKI AKCJI */}
+                {analysisResult ? (
                   <button
                     type="button"
                     onClick={() => {
@@ -918,126 +957,135 @@ export default function OcenianieRozprawekPage() {
                       setIsGeneratedByAi(false);
                       setActiveTab("write");
                       playSound("success");
-                      triggerAlert("Zresetowano edytor. Możesz wpisać nową rozprawkę!", "success");
+                      triggerAlert("Zresetowano edytor. Możesz wpisać nową rozprawkę.", "success");
                     }}
-                    className="w-full py-4 rounded-xl bg-gradient-to-r from-amber-600 to-amber-400 hover:from-amber-500 hover:to-amber-300 text-stone-950 font-extrabold text-sm transition-all shadow-lg active:scale-95 cursor-pointer flex items-center justify-center gap-2"
+                    className="w-full py-3.5 px-5 rounded-full bg-[var(--surface-2)] hover:bg-[var(--surface-note-hover)] border border-[var(--border)] hover:border-[var(--accent)]/50 text-[var(--text)] font-semibold text-sm transition-all duration-200 active:scale-[0.98] cursor-pointer mt-1"
                   >
-                    <span>🔄</span>
-                    <span>Zresetuj edytor i napisz nową rozprawkę</span>
+                    Zresetuj edytor i napisz nową rozprawkę
                   </button>
-                </div>
-              ) : isGenerationMode ? (
-                <button
-                  onClick={handleGenerateEssay}
-                  disabled={isAnalyzing || isGenerating}
-                  className="w-full py-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-stone-950 font-bold text-sm cursor-pointer shadow-md disabled:opacity-50 mt-2"
-                >
-                  {isGenerating ? "✍ Trwa generowanie rozprawki..." : "Generuj przykładową rozprawkę (1 kredyt)"}
-                </button>
-              ) : (
-                <button
-                  onClick={handleAnalyze}
-                  disabled={isAnalyzing || isGenerating}
-                  className="w-full py-4 rounded-xl bg-[#c68a4c] hover:bg-[#d99c5d] text-stone-950 font-bold text-sm cursor-pointer shadow-md disabled:opacity-50 mt-2"
-                >
-                  {isAnalyzing ? "🤖 Asystent Rozprawek AI analizuje..." : "Przeanalizuj rozprawkę (1 kredyt)"}
-                </button>
-              )}
+                ) : isGenerationMode ? (
+                  <button
+                    onClick={handleGenerateEssay}
+                    disabled={isAnalyzing || isGenerating}
+                    className="w-full py-3.5 px-5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--bg)] font-semibold text-sm transition-all duration-200 active:scale-[0.98] cursor-pointer disabled:opacity-50 mt-1"
+                  >
+                    {isGenerating ? "Trwa generowanie rozprawki..." : "Generuj przykładową rozprawkę (1 token)"}
+                  </button>
+                ) : (
+                  <button
+                    onClick={handleAnalyze}
+                    disabled={isAnalyzing || isGenerating}
+                    className="w-full py-3.5 px-5 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--bg)] font-semibold text-sm transition-all duration-200 active:scale-[0.98] cursor-pointer disabled:opacity-50 mt-1"
+                  >
+                    {isAnalyzing ? "Asystent analizuje rozprawkę..." : "Przeanalizuj rozprawkę (1 token)"}
+                  </button>
+                )}
 
-              {/* 🌟 IDENTYCZNY JAK W MATURZE USTNEJ FIOLETOWY BANER */}
-              {(isAnalyzing || isGenerating) && (
-                <div className="p-4 rounded-2xl bg-purple-950/20 border border-purple-900/30 text-left text-[11px] text-purple-300/95 leading-relaxed font-sans mt-3 animate-pulse">
-                  ⚠️ <strong className="text-purple-400 font-bold">
-                    {isAnalyzing ? "Asystent Rozprawek AI analizuje Twoje wypracowanie." : "Trwa generowanie przykładowej rozprawki."} Prosimy o cierpliwość i nieodświeżanie tej strony.
-                  </strong> Dokładny audyt merytoryczny i językowy wymaga czasu. Twój pakiet tokenów jest bezpieczny – w przypadku wystąpienia jakiegokolwiek błędu połączenia sieciowego, token zostanie automatycznie zwrócony na Twoje konto.
-                </div>
-              )}
-            </div>
-
-            {/* PRAWA KOLUMNA: RAPORT AI (4 KOLUMNY Z 12) */}
-            <div className="lg:col-span-4 flex flex-col gap-5">
-              {isAnalyzing || isGenerating ? (
-                /* 🌟 CZYSTY LOADER BEZ TARCZY I ZBĘDNYCH DUSZKÓW */
-                <div className="rounded-2xl border border-amber-950/40 bg-stone-950/20 p-5 flex flex-col justify-center items-center text-center min-h-[400px]">
-                  <AtmosphericEssayLoader />
-                </div>
-              ) : analysisResult ? (
-                <div className="rounded-2xl border border-stone-800 bg-stone-900/60 p-6 flex flex-col gap-4 animate-fade-in sticky top-24 max-h-[85vh] overflow-y-auto scrollbar-thin scrollbar-thumb-stone-800">
-                  <div className="flex items-center justify-between border-b border-stone-800 pb-4">
-                    <h3 className="text-xs uppercase tracking-widest text-emerald-400 font-bold">Wynik Analizy</h3>
-                    <span className="text-4xl font-black text-emerald-400 font-mono">
-                      {safeString(analysisResult.score || "0/35")}
-                    </span>
+                {(isAnalyzing || isGenerating) && (
+                  <div className="p-4 rounded-[16px] bg-[var(--accent-soft)] border border-[var(--accent)]/35 text-[13px] text-[var(--text-muted)] leading-[1.65]">
+                    <strong className="text-[var(--accent)] font-medium">
+                      {isAnalyzing ? "Asystent analizuje Twoje wypracowanie." : "Trwa generowanie przykładowej rozprawki."}{" "}
+                      Nie odświeżaj tej strony.
+                    </strong>{" "}
+                    W przypadku błędu połączenia token zostanie automatycznie zwrócony na Twoje konto.
                   </div>
+                )}
+              </div>
 
-                  {detailsArray.length === 0 ? (
-                    <div className="p-4 bg-red-950/40 border border-red-900/50 rounded-xl text-xs text-red-400 text-center leading-relaxed">
-                       ⚠️ Wystąpił błąd w generowaniu opisu punktów (model pominął ten krok). Zresetuj edytor i spróbuj ponownie, aby otrzymać pełny protokół.
+              {/* PRAWA KOLUMNA: RAPORT AI */}
+              <div className="lg:col-span-4 flex flex-col gap-5">
+                {isAnalyzing || isGenerating ? (
+                  <div className="rounded-[20px] border border-[var(--border)]/60 bg-[var(--surface-2)]/60 p-5 flex flex-col justify-center items-center text-center min-h-[380px]">
+                    <AtmosphericEssayLoader />
+                  </div>
+                ) : analysisResult ? (
+                  <div className="rounded-[20px] border border-[var(--border)]/70 bg-[var(--surface-2)] p-6 flex flex-col gap-4 sticky top-24 max-h-[82vh] overflow-y-auto scroll-region">
+                    <div className="flex items-center justify-between border-b border-[var(--border)]/60 pb-4">
+                      <h3 className="text-[13px] font-medium text-[var(--text-muted)]">Wynik analizy</h3>
+                      <span className="text-4xl font-serif font-medium tabular-nums text-[var(--accent-2)]">
+                        {safeString(analysisResult.score || "0/35")}
+                      </span>
                     </div>
-                  ) : (
-                    <div className="space-y-4">
-                      {detailsArray.map((detail: any, i: number) => (
-                        <div key={i} className="text-[11.5px] border-b border-stone-900/55 pb-3 last:border-none">
-                          <div className="flex justify-between font-bold text-stone-200 mb-1.5">
-                            <span>{safeString(detail.criterion)}</span>
-                            <span className="text-[#c68a4c] font-mono text-sm">{safeString(detail.points)}</span>
+
+                    {detailsArray.length === 0 ? (
+                      <div className="p-4 bg-[var(--danger-soft)] border border-[var(--danger)]/40 rounded-[14px] text-[13px] text-[var(--danger)] text-center leading-relaxed">
+                        Wystąpił błąd w generowaniu opisu punktów. Zresetuj edytor i spróbuj ponownie.
+                      </div>
+                    ) : (
+                      <div className="space-y-4">
+                        {detailsArray.map((detail: any, i: number) => (
+                          <div key={i} className="text-[13px] border-b border-[var(--border)]/45 pb-3.5 last:border-none">
+                            <div className="flex justify-between font-medium text-[var(--text)] mb-1">
+                              <span>{safeString(detail.criterion)}</span>
+                              <span className="text-[var(--accent)] tabular-nums font-semibold">
+                                {safeString(detail.points)}
+                              </span>
+                            </div>
+                            <p className="text-[var(--text-muted)] leading-[1.6]">{safeString(detail.comment)}</p>
                           </div>
-                          <p className="text-stone-400 font-sans leading-relaxed">{safeString(detail.comment)}</p>
-                        </div>
-                      ))}
-                    </div>
-                  )}
+                        ))}
+                      </div>
+                    )}
 
-{analysisResult.summary && (
-                    <div className="border-t border-stone-800 pt-4 mt-2">
-                      <h4 className="text-xs font-bold text-[#c68a4c] font-serif uppercase tracking-wider mb-2">Podsumowanie krytyka:</h4>
-                      <p className="text-xs text-stone-300 italic leading-relaxed">{safeString(analysisResult.summary)}</p>
-                    </div>
-                  )}
+                    {analysisResult.summary && (
+                      <div className="border-t border-[var(--border)]/60 pt-4">
+                        <h4 className="text-[13px] font-medium text-[var(--accent)] mb-1.5">
+                          Podsumowanie krytyka
+                        </h4>
+                        <p className="text-[13px] text-[var(--text)] italic leading-[1.65]">
+                          {safeString(analysisResult.summary)}
+                        </p>
+                      </div>
+                    )}
 
-                  {/* 🌟 TUTAJ WKLEJASZ NOTKĘ */}
-                  <div className="p-3.5 rounded-2xl bg-stone-950/70 border border-stone-800/80 flex items-start gap-2.5 text-[10.5px] text-stone-400 leading-relaxed font-sans mt-3 shadow-inner">
-                    <span className="text-amber-500 text-sm shrink-0 mt-0.5 select-none">⚖️</span>
-                    <p>
-                      <strong className="text-stone-300 font-semibold">Ważna uwaga:</strong> Asystent AI dokonuje bardzo rygorystycznej, aptekarskiej i dosłownej oceny według oficjalnych wytycznych CKE. Rzeczywista punktacja na egzaminie państwowym może różnić się <strong className="text-stone-200">na Twoją korzyść</strong> ze względu na bardziej elastyczną i całościową ocenę ludzkiego egzaminatora. Pamiętaj również, że sztuczna inteligencja jest jedynie narzędziem pomocniczym i może sporadycznie popełniać błędy – traktuj tę analizę jako wymagający trening przed maturą.
+                    <div className="p-3.5 rounded-[14px] bg-[var(--surface)] border border-[var(--border)]/60 text-[13px] text-[var(--text-muted)] leading-[1.6]">
+                      <strong className="text-[var(--text)] font-medium">Uwaga:</strong> Asystent ocenia bardzo rygorystycznie według wytycznych CKE. Rzeczywista punktacja na egzaminie może być wyższa; traktuj tę analizę jako wymagający trening.
+                    </div>
+                  </div>
+                ) : (
+                  <div className="rounded-[20px] border border-dashed border-[var(--border)] bg-[var(--surface-2)]/40 p-6 text-center h-full flex flex-col items-center justify-center min-h-[380px]">
+                    <p className="font-hand text-2xl text-[var(--text)]">
+                      Raport CKE pojawi się tutaj.
+                    </p>
+                    <p className="text-[13px] text-[var(--text-muted)] mt-2 max-w-[230px] leading-[1.65]">
+                      Po kliknięciu przycisku oceny zobaczysz szczegółową punktację i uwagi do pracy.
                     </p>
                   </div>
-                </div>
-              ) : (
-                <div className="rounded-2xl border border-dashed border-stone-800 bg-stone-950/20 p-6 text-center text-xs text-stone-500 h-full flex flex-col items-center justify-center min-h-[400px]">
-                  <span className="text-4xl mb-3">🤖</span>
-                  <p className="max-w-[200px] leading-relaxed">Po kliknięciu przycisku oceny, tutaj pojawi się szczegółowy raport CKE.</p>
-                </div>
-              )}
-            </div>
-          </div>
-
-          {/* HISTORIA PRAC */}
-          {history.length > 0 && (
-            <div className="border-t border-stone-800/60 pt-8 mt-4">
-              <h3 className="text-xs uppercase tracking-widest text-amber-500 font-bold mb-5">
-                📅 Historia Twoich prac i ocen ({history.length}) – Kliknij, aby wczytać za darmo:
-              </h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-h-[320px] overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-stone-800">
-                {history.map((item) => (
-                  <div 
-                    key={item.id}
-                    onClick={() => loadFromHistory(item)}
-                    className="p-5 rounded-2xl bg-stone-950/40 border border-stone-800/60 hover:border-amber-700/50 transition-all cursor-pointer flex justify-between items-center group"
-                  >
-                    <div className="flex flex-col gap-1.5 pr-4 min-w-0">
-                      <h4 className="text-sm font-bold text-stone-200 truncate font-serif group-hover:text-amber-300 transition-colors">{safeString(item.topic)}</h4>
-                      <span className="text-[10px] text-stone-500">{new Date(item.created_at).toLocaleDateString("pl-PL")}</span>
-                    </div>
-                    <span className="text-base font-bold text-emerald-400 font-mono bg-stone-900 px-3 py-1.5 rounded-xl border border-stone-800 shadow-inner">
-                      {safeString(item.score)}
-                    </span>
-                  </div>
-                ))}
+                )}
               </div>
             </div>
-          )}
 
+            {/* HISTORIA PRAC */}
+            {history.length > 0 && (
+              <div className="border-t border-[var(--border)]/60 pt-7 mt-2">
+                <h3 className="text-lg font-serif font-medium text-[var(--text)] mb-4">
+                  Historia Twoich prac i ocen{" "}
+                  <span className="text-[var(--text-muted)] tabular-nums font-normal">({history.length})</span>
+                </h3>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 max-h-[340px] overflow-y-auto scroll-region pr-1">
+                  {history.map((item) => (
+                    <div
+                      key={item.id}
+                      onClick={() => loadFromHistory(item)}
+                      className="cozy-note-card p-4 sm:p-5 rounded-[18px] cursor-pointer flex justify-between items-center gap-4 group"
+                    >
+                      <div className="flex flex-col gap-1 min-w-0">
+                        <h4 className="text-[15px] font-serif font-medium text-[var(--text)] truncate group-hover:text-[var(--accent)] transition-colors">
+                          {safeString(item.topic)}
+                        </h4>
+                        <span className="text-[13px] text-[var(--text-muted)] tabular-nums">
+                          {new Date(item.created_at).toLocaleDateString("pl-PL")}
+                        </span>
+                      </div>
+                      <span className="text-base font-serif font-medium tabular-nums text-[var(--accent-2)] bg-[var(--accent-2-soft)] border border-[var(--accent-2)]/35 px-3 py-1 rounded-full shrink-0">
+                        {safeString(item.score)}
+                      </span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </div>

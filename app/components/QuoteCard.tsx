@@ -1,7 +1,7 @@
 // app/components/QuoteCard.tsx
 "use client";
 
-import React, { useState, useEffect, useRef } from "react";
+import React, { useState, useEffect } from "react";
 import { playSound } from "../lib/sounds";
 
 interface QuoteCardProps {
@@ -14,7 +14,6 @@ interface Quote {
 }
 
 const MATURA_QUOTES: Quote[] = [
-  // --- Zweryfikowane i poprawione z Twojej listy ---
   { text: "Nie ma skrótów do miejsc, do których dojść warto.", author: "Beverly Sills" },
   { text: "Granice mojego języka są granicami mojego świata.", author: "Ludwig Wittgenstein" },
   { text: "Kto czyta książki, żyje podwójnie.", author: "Umberto Eco" },
@@ -28,8 +27,6 @@ const MATURA_QUOTES: Quote[] = [
   { text: "Zacznij tam, gdzie jesteś. Użyj tego, co masz. Rób to, co możesz.", author: "Arthur Ashe" },
   { text: "Jedynym człowiekiem, który nigdy nie popełnia błędów, jest ten, który nigdy nic nie robi.", author: "Theodore Roosevelt" },
   { text: "Nie wiedzieć – to błąd, nie chcieć wiedzieć – to grzech.", author: "Przysłowie polskie" },
-
-  // --- Dodatkowe autentyczne cytaty ---
   { text: "A to miej na pilnej pieczy, abyś czytał, kiedy tylko masz wolny czas.", author: "Mikołaj Rej" },
   { text: "Nic dwa razy się nie zdarza i nie zdarzy.", author: "Wisława Szymborska" },
   { text: "A niechaj narodowie wżdy postronni znają, iż Polacy nie gęsi, iż swój język mają.", author: "Mikołaj Rej" },
@@ -44,116 +41,60 @@ const MATURA_QUOTES: Quote[] = [
   { text: "Wyobraźnia bez wiedzy może stworzyć rzeczy piękne; wiedza bez wyobraźni najwyżej pożyteczne.", author: "Stanisław Lem" },
   { text: "Bądź wierny. Idź.", author: "Zbigniew Herbert" },
   { text: "Książki to są najlepsi twoi przyjaciele, nie wyśmieją, nie zdradzą, a nauczą wiele.", author: "Jan Rak" },
-  { text: "Koniec i bomba, a kto czytał, ten trąba!", author: "Witold Gombrowicz" }
+  { text: "Koniec i bomba, a kto czytał, ten trąba!", author: "Witold Gombrowicz" },
 ];
 
-// Niezawodne wyliczanie indeksu dnia (zwiększa się równomiernie o 1 co 24h, bez przeskoków na przełomie miesięcy)
 const getDailyQuoteIndex = (quotesCount: number): number => {
   if (quotesCount === 0) return 0;
-  // Liczba pełnych dni, które upłynęły od 1 stycznia 1970 r.
   const daysSinceEpoch = Math.floor(Date.now() / (1000 * 60 * 60 * 24));
   return daysSinceEpoch % quotesCount;
 };
 
-export function QuoteCard({ currentTheme }: QuoteCardProps) {
+export function QuoteCard({}: QuoteCardProps) {
   const [index, setIndex] = useState(0);
   const [fade, setFade] = useState(true);
 
-  // LOGIKA ŚLEDZENIA MYSZKI DLA POŚWIATY (ZINTEGROWANA Z COZYGLOWCARD)
-  const cardRef = useRef<HTMLDivElement>(null);
-  const [coords, setCoords] = useState({ x: 0, y: 0 });
-  const [isHovered, setIsHovered] = useState(false);
-
-  // Wykrywanie motywu
-  let glowColor = "rgba(245, 158, 11, 0.15)"; // 15% poświata dla Library
-  let hoverBorderClass = "hover:border-amber-500/30";
-  
-  const cardBgClasses = (currentTheme?.cardBg || "").toLowerCase();
-  
-  if (cardBgClasses.includes("151c24") || cardBgClasses.includes("121820")) {
-    glowColor = "rgba(14, 165, 233, 0.18)"; // 18% dla Deszczu
-    hoverBorderClass = "hover:border-sky-500/35";
-  } else if (cardBgClasses.includes("251515") || cardBgClasses.includes("211111")) {
-    glowColor = "rgba(239, 68, 68, 0.18)"; // 18% dla Kominka
-    hoverBorderClass = "hover:border-red-500/35";
-  }
-
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!cardRef.current) return;
-    const rect = cardRef.current.getBoundingClientRect();
-    setCoords({
-      x: e.clientX - rect.left,
-      y: e.clientY - rect.top,
-    });
-  };
-
-  // Bezpieczna inicjalizacja unikalnego cytatu dnia po zamontowaniu na kliencie
   useEffect(() => {
     const dailyIdx = getDailyQuoteIndex(MATURA_QUOTES.length);
     setIndex(dailyIdx);
   }, []);
 
-  const handleNextQuote = (isAuto = false) => {
-    if (!isAuto) {
-      try {
-        playSound("click");
-      } catch (e) {}
-    }
+  const handleNextQuote = () => {
+    try {
+      playSound("click");
+    } catch (e) {}
 
     setFade(false);
     setTimeout(() => {
       setIndex((prev) => (prev + 1) % MATURA_QUOTES.length);
       setFade(true);
-    }, 250);
+    }, 180);
   };
 
   const currentQuote = MATURA_QUOTES[index];
 
   return (
-    <div 
-      ref={cardRef}
-      onMouseMove={handleMouseMove}
-      onMouseEnter={() => setIsHovered(true)}
-      onMouseLeave={() => setIsHovered(false)}
-      onClick={() => handleNextQuote(false)}
-      title="Kliknij w dowolnym miejscu, aby wylosować kolejny cytat"
-      className={`relative overflow-hidden rounded-3xl p-5 border ${currentTheme.cardBorder} ${currentTheme.cardBg} hover:scale-[1.01] ${hoverBorderClass} active:scale-[0.99] transition-all duration-300 shadow-md flex flex-col justify-between min-h-[160px] cursor-pointer group select-none`}
+    <button
+      type="button"
+      onClick={handleNextQuote}
+      title="Kliknij, aby zobaczyć kolejny cytat"
+      className="sticky-note w-full p-6 pt-7 text-left flex flex-col justify-between min-h-[175px] cursor-pointer group select-none"
     >
-      
-      {/* Treść merytoryczna (warstwa z-10 pod poświatą) */}
-      <div className="relative z-10 w-full h-full flex flex-col justify-between flex-1 pointer-events-none">
-        {/* Nagłówek */}
-        <div className="flex items-center justify-between border-b border-stone-850 pb-2.5 mb-2.5">
-          <span className="text-[10px] font-bold text-amber-500 uppercase tracking-widest">Mądrość na dziś 📜</span>
-          <span className="text-[10px] text-stone-500 group-hover:text-amber-500 transition-colors font-bold uppercase tracking-wider flex items-center gap-1">
-            Kliknij, by zmienić 🖋️
-          </span>
-        </div>
-
-        {/* Blok z cytatem */}
-        <div className={`flex flex-col justify-center flex-1 transition-opacity duration-300 ${
-          fade ? "opacity-100" : "opacity-0"
-        }`}>
-          <p className="text-xs sm:text-sm text-stone-200 italic font-serif leading-relaxed text-center px-1">
-            „{currentQuote?.text}”
-          </p>
-          <p className="text-[10px] text-stone-500 font-sans text-right mt-3 tracking-wider font-semibold uppercase pr-2 group-hover:text-stone-400 transition-colors">
-            — {currentQuote?.author}
-          </p>
-        </div>
+      <div className="flex items-center justify-between mb-3 w-full">
+        <span className="text-[13px] font-medium text-[var(--paper-muted)]">Cytat dnia</span>
+        <span className="text-[13px] text-[var(--paper-muted)] opacity-75 group-hover:opacity-100 transition-opacity duration-200">
+          Następny
+        </span>
       </div>
 
-      {/* Warstwa podświetlenia podążająca za myszką */}
-      {isHovered && (
-        <div
-          className="pointer-events-none absolute -inset-px opacity-100 transition-opacity duration-300 z-20"
-          style={{
-            background: `radial-gradient(220px circle at ${coords.x}px ${coords.y}px, ${glowColor}, transparent 80%)`,
-            mixBlendMode: "screen"
-          }}
-        />
-      )}
-
-    </div>
+      <div className={`flex flex-col justify-center flex-1 transition-opacity duration-200 ${fade ? "opacity-100" : "opacity-0"}`}>
+        <p className="font-hand font-semibold text-[21px] text-[var(--paper-text)] leading-[1.45]">
+          „{currentQuote?.text}”
+        </p>
+        <p className="text-[13px] text-[var(--paper-muted)] mt-3 font-medium">
+          — {currentQuote?.author}
+        </p>
+      </div>
+    </button>
   );
 }

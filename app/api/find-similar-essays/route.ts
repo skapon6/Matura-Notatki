@@ -1,26 +1,65 @@
 // app/api/find-similar-essays/route.ts
 import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
+import { createClient } from "@supabase/supabase-js";
 import { getSupabaseServer } from "../../lib/supabaseServer";
+import { checkRateLimit, isTrustedOrigin } from "../../lib/security";
 
 const genAI = new GoogleGenerativeAI(process.env.GEMINI_API_KEY || "");
+const supabaseAdmin = createClient(
+  process.env.NEXT_PUBLIC_SUPABASE_URL!,
+  process.env.SUPABASE_SERVICE_ROLE_KEY!
+);
 
 export async function POST(req: NextRequest) {
   try {
+    if (!isTrustedOrigin(req)) {
+      return NextResponse.json({ error: "Niedozwolone źródło żądania." }, { status: 403 });
+    }
+
     const supabase = await getSupabaseServer();
-    
-    // 1. BEZPIECZNA WERYFIKACJA AUTORYZACJI (Zastąpienie getSession przez getUser)
+
+    // 1. Bezpieczna weryfikacja autoryzacji przez getUser()
     const { data: { user }, error: authError } = await supabase.auth.getUser();
     if (authError || !user) {
       return NextResponse.json({ error: "Brak autoryzacji" }, { status: 401 });
     }
 
-    const { queryText } = await req.json();
+    // 2. Limit częstotliwości zapytań na użytkownika (ochrona budżetu Gemini)
+    const rate = checkRateLimit(`similar-essays:${user.id}`, 10, 60 * 1000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Zbyt wiele zapytań. Odczekaj chwilę przed kolejnym wyszukiwaniem." },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfterSec) } }
+      );
+    }
+
+    // 3. Weryfikacja aktywnego pakietu po stronie serwera
+    const { data: profile } = await supabaseAdmin
+      .from("profiles")
+      .select("subscription_status, expires_at")
+      .eq("id", user.id)
+      .single();
+
+    const activeStatuses = ["mini", "medium", "premium", "admin", "paid"];
+    const hasActivePlan =
+      !!profile &&
+      activeStatuses.includes(profile.subscription_status) &&
+      (!profile.expires_at || Date.now() <= new Date(profile.expires_at).getTime());
+
+    if (!hasActivePlan) {
+      return NextResponse.json(
+        { error: "Ta funkcja wymaga aktywnego pakietu dostępu." },
+        { status: 403 }
+      );
+    }
+
+    const body = await req.json();
+    const queryText = typeof body?.queryText === "string" ? body.queryText.trim() : "";
     if (!queryText) {
       return NextResponse.json({ error: "Brak tekstu zapytania" }, { status: 400 });
     }
 
-    // Walidacja długości tekstu zapytania (Zabezpieczenie przed przeciążeniem)
     if (queryText.length > 5000) {
       return NextResponse.json({ error: "Zapytanie jest zbyt długie (maksymalnie 5000 znaków)." }, { status: 400 });
     }

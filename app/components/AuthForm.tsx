@@ -3,7 +3,7 @@
 
 import React, { useState, useEffect } from "react";
 import { supabase } from "../lib/supabase";
-import { translateAuthError } from "../lib/auth-utils";
+import { translateAuthError, validatePasswordStrength } from "../lib/auth-utils";
 import { ThemeClasses } from "../lib/theme";
 import Link from "next/link";
 
@@ -12,7 +12,6 @@ interface AuthFormProps {
   triggerNotification: (message: string, type?: "success" | "error" | "info") => void;
 }
 
-// Czarna lista domen z tymczasowymi mailami
 const BLOCKED_DOMAINS = [
   "temp-mail.org", "10minutemail.com", "yopmail.com", "guerrillamail.com",
   "mailinator.com", "trashmail.com", "dispostable.com", "getairmail.com",
@@ -23,8 +22,8 @@ const BLOCKED_DOMAINS = [
   "temp-mail.co", "temporary-mail.net", "generator.email", "emaildeck.com",
   "moakt.com", "10minutemail.net", "tempmailaddress.com", "spambox.us",
   "crazymailing.com", "armyspy.com", "cuvox.de", "dayrep.com",
-  "fleckens.hu", "gustr.com", "teleworm.us", "spydeer.me", "10minutemail.co.za", 
-  "lidugw.com", "laoia.com", "dyleris.com", "gonrr.net", 
+  "fleckens.hu", "gustr.com", "teleworm.us", "spydeer.me", "10minutemail.co.za",
+  "lidugw.com", "laoia.com", "dyleris.com", "gonrr.net",
 ];
 
 const isDisposableEmail = (email: string): boolean => {
@@ -32,22 +31,20 @@ const isDisposableEmail = (email: string): boolean => {
   return BLOCKED_DOMAINS.includes(domain);
 };
 
-export const AuthForm: React.FC<AuthFormProps> = ({ currentTheme, triggerNotification }) => {
+export const AuthForm: React.FC<AuthFormProps> = ({ triggerNotification }) => {
   const [authEmail, setAuthEmail] = useState("");
   const [authPassword, setAuthPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmNewPassword, setConfirmNewPassword] = useState("");
-  
-  // Stany formularza
+
   const [isRegisterForm, setIsRegisterForm] = useState(false);
   const [isForgotPassword, setIsForgotPassword] = useState(false);
   const [isRecoveryMode, setIsRecoveryMode] = useState(false);
   const [acceptTerms, setAcceptTerms] = useState(false);
-  
+
   const [authFormLoading, setAuthFormLoading] = useState(false);
 
-  // PANCERNE WYKRYWANIE LINKU RESETUJĄCEGO HASŁO
   useEffect(() => {
     if (typeof window !== "undefined") {
       const hash = window.location.hash;
@@ -78,17 +75,22 @@ export const AuthForm: React.FC<AuthFormProps> = ({ currentTheme, triggerNotific
   const handleAuthSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setAuthFormLoading(true);
-    
+
     try {
       if (isRecoveryMode) {
-        // 1. Walidacja zgodności nowych haseł
+        const strengthError = validatePasswordStrength(newPassword);
+        if (strengthError) {
+          triggerNotification(strengthError, "error");
+          setAuthFormLoading(false);
+          return;
+        }
+
         if (newPassword !== confirmNewPassword) {
           triggerNotification("Nowe hasła nie są identyczne. Wpisz je poprawnie w obu polach.", "error");
           setAuthFormLoading(false);
           return;
         }
 
-        // 2. Pobieranie tokenów z paska adresu
         if (typeof window !== "undefined" && window.location.hash) {
           const hashParams = new URLSearchParams(window.location.hash.substring(1));
           const accessToken = hashParams.get("access_token");
@@ -102,7 +104,6 @@ export const AuthForm: React.FC<AuthFormProps> = ({ currentTheme, triggerNotific
           }
         }
 
-        // 3. Bezpieczna zmiana hasła w Supabase
         const { error } = await supabase.auth.updateUser({
           password: newPassword,
         });
@@ -121,7 +122,6 @@ export const AuthForm: React.FC<AuthFormProps> = ({ currentTheme, triggerNotific
           }
         }
       } else if (isForgotPassword) {
-        // 4. Wysłanie maila z linkiem resetującym
         const { error } = await supabase.auth.resetPasswordForEmail(authEmail, {
           redirectTo: `${window.location.origin}/reset-hasla`,
         });
@@ -133,34 +133,37 @@ export const AuthForm: React.FC<AuthFormProps> = ({ currentTheme, triggerNotific
           setIsForgotPassword(false);
         }
       } else if (isRegisterForm) {
-        // 5. Blokada tymczasowych maili
         if (isDisposableEmail(authEmail)) {
           triggerNotification(
-            "Rejestracja za pomocą tymczasowych adresów e-mail jest zablokowana. Użyj prawdziwej skrzynki pocztowej (np. Gmail, Onet, WP).", 
+            "Rejestracja za pomocą tymczasowych adresów e-mail jest zablokowana. Użyj prawdziwej skrzynki pocztowej (np. Gmail, Onet, WP).",
             "error"
           );
           setAuthFormLoading(false);
           return;
         }
 
-        // 6. Zgoda na regulamin
         if (!acceptTerms) {
           triggerNotification("Musisz zaakceptować regulamin i politykę prywatności, aby założyć konto.", "error");
           setAuthFormLoading(false);
           return;
         }
 
-        // 7. Sprawdzenie powtórzonego hasła przy rejestracji
+        const strengthError = validatePasswordStrength(authPassword);
+        if (strengthError) {
+          triggerNotification(strengthError, "error");
+          setAuthFormLoading(false);
+          return;
+        }
+
         if (authPassword !== confirmPassword) {
           triggerNotification(
-            "Podane hasła nie są identyczne. Upewnij się, że wpisałeś je poprawnie w obu polach.", 
+            "Podane hasła nie są identyczne. Upewnij się, że wpisałeś je poprawnie w obu polach.",
             "error"
           );
           setAuthFormLoading(false);
           return;
         }
 
-        // 8. Rejestracja użytkownika
         const { error } = await supabase.auth.signUp({
           email: authEmail,
           password: authPassword,
@@ -174,9 +177,8 @@ export const AuthForm: React.FC<AuthFormProps> = ({ currentTheme, triggerNotific
           resetPasswordFields();
         }
       } else {
-        // 9. KLASYCZNE LOGOWANIE + OBSŁUGA POJEDYNCZEJ SESJI (Z BEZPIECZNIKIEM)
         if (typeof window !== "undefined") {
-          sessionStorage.setItem("is_logging_in", "true"); // Włączamy bezpiecznik
+          sessionStorage.setItem("is_logging_in", "true");
         }
 
         const { data, error } = await supabase.auth.signInWithPassword({
@@ -190,27 +192,23 @@ export const AuthForm: React.FC<AuthFormProps> = ({ currentTheme, triggerNotific
           }
           triggerNotification(translateAuthError(error.message), "error");
         } else {
-          // --- BLOKADA WSPÓŁDZIELENIA KONTA ---
           if (data?.user && typeof window !== "undefined") {
             const newSessionId = crypto.randomUUID();
             localStorage.setItem("user_session_id", newSessionId);
 
-            // Zapisujemy nowy klucz sesji w bazie Supabase
             await supabase
               .from("profiles")
               .update({ current_session_id: newSessionId })
               .eq("id", data.user.id);
 
-            // Zdejmujemy bezpiecznik po udanym zapisie w bazie
             sessionStorage.removeItem("is_logging_in");
           }
 
-          triggerNotification("Zalogowano pomyślnie!", "success");
+          triggerNotification("Zalogowano pomyślnie.", "success");
           resetPasswordFields();
         }
       }
-    } 
-    catch (err) {
+    } catch (err) {
       triggerNotification("Wystąpił nieoczekiwany błąd serwera.", "error");
     } finally {
       setAuthFormLoading(false);
@@ -220,29 +218,31 @@ export const AuthForm: React.FC<AuthFormProps> = ({ currentTheme, triggerNotific
   const getFormTitle = () => {
     if (isRecoveryMode) return "Ustaw nowe hasło";
     if (isForgotPassword) return "Przywracanie hasła";
-    if (isRegisterForm) return "Załóż darmowe konto";
+    if (isRegisterForm) return "Załóż konto";
     return "Zaloguj się";
   };
 
+  const inputClass =
+    "w-full bg-[var(--surface-2)] border border-[var(--border)]/75 rounded-[14px] py-2.5 px-3.5 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)]/70 focus:outline-none focus:border-[var(--accent)] transition-colors duration-200 font-sans";
+
   return (
-    <div className={`w-full max-w-md p-6 sm:p-8 rounded-3xl border ${currentTheme.cardBorder} ${currentTheme.cardBg} shadow-2xl backdrop-blur-md transition-all duration-500`}>
-      <h2 className="text-2xl font-bold text-stone-100 font-serif mb-2 text-center sm:text-left">
+    <div className="cozy-card w-full max-w-md p-7 sm:p-8 rounded-[24px]">
+      <h2 className="text-2xl font-serif font-medium text-[var(--text)] mb-1.5">
         {getFormTitle()}
       </h2>
-      <p className="text-xs text-stone-400 mb-6 leading-relaxed text-center sm:text-left">
-        {isRecoveryMode && "Wpisz nowe, bezpieczne hasło do swojego konta."}
-        {isForgotPassword && "Podaj swój adres e-mail, a wyślemy Ci link do zresetowania hasła."}
-        {isRegisterForm && "Utwórz konto, aby otrzymać darmowy token AI i dostęp do kącika nauki."}
-        {!isRegisterForm && !isForgotPassword && !isRecoveryMode && "Wpisz swoje dane, aby uzyskać dostęp do swoich materiałów i postępów."}
+      <p className="text-[13px] text-[var(--text-muted)] mb-6 leading-[1.65]">
+        {isRecoveryMode && "Wpisz nowe hasło do swojego konta."}
+        {isForgotPassword && "Podaj swój adres e-mail, a wyślemy link do zresetowania hasła."}
+        {isRegisterForm && "Utwórz darmowe konto, aby korzystać z notatek i modułów AI."}
+        {!isRegisterForm && !isForgotPassword && !isRecoveryMode && "Wpisz swoje dane, aby wrócić do materiałów i postępów."}
       </p>
 
       <form onSubmit={handleAuthSubmit} className="flex flex-col gap-4">
-        {/* POLA DLA TRYBU ODZYSKIWANIA HASŁA */}
         {isRecoveryMode ? (
           <>
             <div>
-              <label className="text-xs font-semibold text-stone-300 uppercase tracking-wider block mb-1.5">
-                Nowe Hasło
+              <label className="text-[13px] font-medium text-[var(--text-muted)] block mb-1.5">
+                Nowe hasło
               </label>
               <input
                 type="password"
@@ -250,12 +250,12 @@ export const AuthForm: React.FC<AuthFormProps> = ({ currentTheme, triggerNotific
                 placeholder="••••••••"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full bg-stone-900/80 border border-stone-800 rounded-xl py-2.5 px-4 text-sm text-stone-200 placeholder-stone-600 focus:outline-none focus:border-amber-700/60 transition-all font-sans"
+                className={inputClass}
               />
             </div>
             <div>
-              <label className="text-xs font-semibold text-stone-300 uppercase tracking-wider block mb-1.5">
-                Powtórz Nowe Hasło
+              <label className="text-[13px] font-medium text-[var(--text-muted)] block mb-1.5">
+                Powtórz nowe hasło
               </label>
               <input
                 type="password"
@@ -263,15 +263,14 @@ export const AuthForm: React.FC<AuthFormProps> = ({ currentTheme, triggerNotific
                 placeholder="••••••••"
                 value={confirmNewPassword}
                 onChange={(e) => setConfirmNewPassword(e.target.value)}
-                className="w-full bg-stone-900/80 border border-stone-800 rounded-xl py-2.5 px-4 text-sm text-stone-200 placeholder-stone-600 focus:outline-none focus:border-amber-700/60 transition-all font-sans"
+                className={inputClass}
               />
             </div>
           </>
         ) : (
           <>
-            {/* STANDARDOWE POLE E-MAIL */}
             <div>
-              <label className="text-xs font-semibold text-stone-300 uppercase tracking-wider block mb-1.5">
+              <label className="text-[13px] font-medium text-[var(--text-muted)] block mb-1.5">
                 Adres e-mail
               </label>
               <input
@@ -280,24 +279,23 @@ export const AuthForm: React.FC<AuthFormProps> = ({ currentTheme, triggerNotific
                 placeholder="twoj@email.pl"
                 value={authEmail}
                 onChange={(e) => setAuthEmail(e.target.value)}
-                className="w-full bg-stone-900/80 border border-stone-800 rounded-xl py-2.5 px-4 text-sm text-stone-200 placeholder-stone-600 focus:outline-none focus:border-amber-700/60 transition-all font-sans"
+                className={inputClass}
               />
             </div>
 
-            {/* POLE HASŁA (UKRYWANE W TRYBIE PRZYWRACANIA HASŁA) */}
             {!isForgotPassword && (
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="text-xs font-semibold text-stone-300 uppercase tracking-wider">
+                  <label className="text-[13px] font-medium text-[var(--text-muted)]">
                     Hasło
                   </label>
                   {!isRegisterForm && (
                     <button
                       type="button"
                       onClick={() => setIsForgotPassword(true)}
-                      className="text-xs text-amber-500 hover:text-amber-400 font-medium transition-colors"
+                      className="text-[13px] text-[var(--accent)] hover:underline transition-colors cursor-pointer"
                     >
-                      Zapomniałeś hasła?
+                      Nie pamiętasz hasła?
                     </button>
                   )}
                 </div>
@@ -307,16 +305,15 @@ export const AuthForm: React.FC<AuthFormProps> = ({ currentTheme, triggerNotific
                   placeholder="••••••••"
                   value={authPassword}
                   onChange={(e) => setAuthPassword(e.target.value)}
-                  className="w-full bg-stone-900/80 border border-stone-800 rounded-xl py-2.5 px-4 text-sm text-stone-200 placeholder-stone-600 focus:outline-none focus:border-amber-700/60 transition-all font-sans"
+                  className={inputClass}
                 />
               </div>
             )}
 
-            {/* DODATKOWE POLA DLA REJESTRACJI */}
             {isRegisterForm && (
               <>
                 <div>
-                  <label className="text-xs font-semibold text-stone-300 uppercase tracking-wider block mb-1.5">
+                  <label className="text-[13px] font-medium text-[var(--text-muted)] block mb-1.5">
                     Powtórz hasło
                   </label>
                   <input
@@ -325,7 +322,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ currentTheme, triggerNotific
                     placeholder="••••••••"
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full bg-stone-900/80 border border-stone-800 rounded-xl py-2.5 px-4 text-sm text-stone-200 placeholder-stone-600 focus:outline-none focus:border-amber-700/60 transition-all font-sans"
+                    className={inputClass}
                   />
                 </div>
 
@@ -335,10 +332,18 @@ export const AuthForm: React.FC<AuthFormProps> = ({ currentTheme, triggerNotific
                     id="acceptTerms"
                     checked={acceptTerms}
                     onChange={(e) => setAcceptTerms(e.target.checked)}
-                    className="w-4 h-4 rounded border-stone-800 text-amber-500 focus:ring-amber-500 bg-stone-950 cursor-pointer accent-[#c68a4c] mt-0.5"
+                    className="w-4 h-4 rounded cursor-pointer accent-[var(--accent)] mt-0.5 shrink-0"
                   />
-                  <label htmlFor="acceptTerms" className="text-xs text-stone-400 leading-relaxed cursor-pointer select-none">
-                    Akceptuję <Link href="/regulamin" target="_blank" className="text-amber-500 hover:underline">Regulamin</Link> oraz <Link href="/prywatnosc" target="_blank" className="text-amber-500 hover:underline">Politykę Prywatności</Link>.
+                  <label htmlFor="acceptTerms" className="text-[13px] text-[var(--text-muted)] leading-relaxed cursor-pointer select-none">
+                    Akceptuję{" "}
+                    <Link href="/regulamin" target="_blank" rel="noopener noreferrer" className="text-[var(--accent)] underline underline-offset-2">
+                      Regulamin
+                    </Link>{" "}
+                    oraz{" "}
+                    <Link href="/prywatnosc" target="_blank" rel="noopener noreferrer" className="text-[var(--accent)] underline underline-offset-2">
+                      Politykę Prywatności
+                    </Link>
+                    .
                   </label>
                 </div>
               </>
@@ -346,34 +351,30 @@ export const AuthForm: React.FC<AuthFormProps> = ({ currentTheme, triggerNotific
           </>
         )}
 
-        {/* PRZYCISK SUBMIT */}
         <button
           type="submit"
           disabled={authFormLoading}
-          className="w-full py-3 rounded-xl bg-[#c68a4c] hover:bg-[#d99c5d] text-stone-950 font-bold transition-all text-xs sm:text-sm shadow-md mt-2 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer active:scale-98"
+          className="w-full py-2.5 rounded-[14px] bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--bg)] font-semibold transition-all duration-200 active:scale-[0.98] text-sm mt-1 disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
         >
-          {authFormLoading ? (
-            <span className="animate-pulse">Przetwarzanie... ☕</span>
-          ) : isRecoveryMode ? (
-            "Zapisz nowe hasło"
-          ) : isForgotPassword ? (
-            "Wyślij link resetujący"
-          ) : isRegisterForm ? (
-            "Załóż bezpłatne konto"
-          ) : (
-            "Zaloguj się do Kącika"
-          )}
+          {authFormLoading
+            ? "Przetwarzanie..."
+            : isRecoveryMode
+              ? "Zapisz nowe hasło"
+              : isForgotPassword
+                ? "Wyślij link resetujący"
+                : isRegisterForm
+                  ? "Utwórz konto"
+                  : "Zaloguj się"}
         </button>
 
-        {/* PRZEŁĄCZNIKI WIDOKÓW */}
-        <div className="flex flex-col items-center gap-2 pt-4 border-t border-stone-800/60 mt-2 text-xs text-stone-400">
+        <div className="flex flex-col items-center gap-2 pt-4 border-t border-[var(--border)]/50 mt-1 text-[13px] text-[var(--text-muted)]">
           {isForgotPassword ? (
             <button
               type="button"
               onClick={() => setIsForgotPassword(false)}
-              className="text-amber-500 hover:text-amber-400 font-semibold transition-colors"
+              className="text-[var(--accent)] hover:underline font-medium transition-colors cursor-pointer"
             >
-              ← Wróć do logowania
+              Wróć do logowania
             </button>
           ) : isRegisterForm ? (
             <p>
@@ -384,7 +385,7 @@ export const AuthForm: React.FC<AuthFormProps> = ({ currentTheme, triggerNotific
                   setIsRegisterForm(false);
                   resetPasswordFields();
                 }}
-                className="text-amber-500 hover:text-amber-400 font-semibold transition-colors ml-1"
+                className="text-[var(--accent)] hover:underline font-medium transition-colors ml-1 cursor-pointer"
               >
                 Zaloguj się
               </button>
@@ -398,9 +399,9 @@ export const AuthForm: React.FC<AuthFormProps> = ({ currentTheme, triggerNotific
                   setIsRegisterForm(true);
                   resetPasswordFields();
                 }}
-                className="text-amber-500 hover:text-amber-400 font-semibold transition-colors ml-1"
+                className="text-[var(--accent)] hover:underline font-medium transition-colors ml-1 cursor-pointer"
               >
-                Zarejestruj się za darmo
+                Zarejestruj się
               </button>
             </p>
           ) : null}

@@ -83,72 +83,75 @@ export default function ResetHaslaPage() {
   };
 
   return (
-    <div className={`min-h-screen flex flex-col justify-center items-center p-6 ${currentTheme.bg} text-stone-200 transition-colors duration-500`}>
-      <div className={`w-full max-w-md ${currentTheme.cardBg} border ${currentTheme.cardBorder} rounded-3xl p-8 shadow-2xl flex flex-col gap-6`}>
-        
+    <div className="relative min-h-dvh flex flex-col justify-center items-center p-6 bg-[var(--bg)] text-[var(--text)] font-sans overflow-x-clip">
+      <div className="lofi-vignette" aria-hidden="true" />
+      <div className="lofi-grain" aria-hidden="true" />
+
+      <div className="cozy-card relative z-10 w-full max-w-md rounded-[24px] p-7 sm:p-8 flex flex-col gap-6">
         <div className="text-center">
-          <div className="text-4xl mb-2">🔑</div>
-          <h1 className="text-xl font-bold font-serif text-stone-100">Ustal nowe hasło</h1>
-          <p className="text-xs text-stone-400 mt-1">Wpisz nowe, bezpieczne hasło do swojego konta</p>
+          <h1 className="text-2xl font-serif font-medium text-[var(--text)]">Ustal nowe hasło</h1>
+          <p className="text-[13px] text-[var(--text-muted)] mt-1">
+            Wpisz nowe, bezpieczne hasło do swojego konta.
+          </p>
         </div>
 
         {success ? (
-          <div className="p-4 rounded-2xl bg-emerald-950/60 border border-emerald-800/40 text-emerald-300 text-xs text-center leading-relaxed animate-fade-in">
-            🎉 <strong>Hasło zostało pomyślnie zmienione!</strong><br />
+          <div className="p-4 rounded-[16px] bg-[var(--accent-2-soft)] border border-[var(--accent-2)]/40 text-[var(--accent-2)] text-[13px] text-center leading-[1.6]">
+            <strong>Hasło zostało pomyślnie zmienione.</strong>
+            <br />
             Za chwilę zostaniesz przekierowany do kącika maturalnego...
           </div>
         ) : (
           <form onSubmit={handleSubmit} className="flex flex-col gap-4">
             {errorMsg && (
-              <div className="p-3 rounded-xl bg-red-950/50 border border-red-800/40 text-red-300 text-xs text-center leading-relaxed">
+              <div className="p-3.5 rounded-[14px] bg-[var(--danger-soft)] border border-[var(--danger)]/40 text-[var(--danger)] text-[13px] text-center leading-relaxed">
                 {errorMsg}
               </div>
             )}
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] text-stone-400 font-bold uppercase tracking-wider px-1">Nowe hasło:</label>
+              <label className="text-[13px] text-[var(--text-muted)] font-medium">Nowe hasło</label>
               <input
                 type="password"
-                placeholder="Minimum 6 znaków"
+                placeholder="Min. 8 znaków, litera i cyfra"
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 required
-                minLength={6}
+                minLength={8}
                 disabled={loading}
-                className="w-full bg-stone-950/80 border border-stone-800 rounded-xl py-2.5 px-4 text-xs sm:text-sm text-stone-200 placeholder-stone-600 focus:outline-none focus:border-amber-600/60 transition-all"
+                className="w-full bg-[var(--surface-2)] border border-[var(--border)]/75 rounded-[14px] py-2.5 px-4 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)]/65 focus:outline-none focus:border-[var(--accent)] transition-colors"
               />
             </div>
 
             <div className="flex flex-col gap-1.5">
-              <label className="text-[11px] text-stone-400 font-bold uppercase tracking-wider px-1">Powtórz nowe hasło:</label>
+              <label className="text-[13px] text-[var(--text-muted)] font-medium">Powtórz nowe hasło</label>
               <input
                 type="password"
                 placeholder="Wpisz ponownie nowe hasło"
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 required
-                minLength={6}
+                minLength={8}
                 disabled={loading}
-                className="w-full bg-stone-950/80 border border-stone-800 rounded-xl py-2.5 px-4 text-xs sm:text-sm text-stone-200 placeholder-stone-600 focus:outline-none focus:border-amber-600/60 transition-all"
+                className="w-full bg-[var(--surface-2)] border border-[var(--border)]/75 rounded-[14px] py-2.5 px-4 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)]/65 focus:outline-none focus:border-[var(--accent)] transition-colors"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3 mt-2 bg-[#c68a4c] hover:bg-[#d99c5d] text-stone-950 font-bold rounded-xl text-xs sm:text-sm transition-all shadow-md active:scale-95 disabled:opacity-50 cursor-pointer"
+              className="w-full py-3 mt-1 bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--bg)] font-semibold rounded-full text-sm transition-all duration-200 active:scale-[0.98] disabled:opacity-50 cursor-pointer"
             >
-              {loading ? "Zapisywanie nowego hasła..." : "Zapisz nowe hasło 🔑"}
+              {loading ? "Zapisywanie nowego hasła..." : "Zapisz nowe hasło"}
             </button>
           </form>
         )}
 
-        <div className="text-center pt-2 border-t border-stone-800/60">
-          <Link href="/" className="text-xs text-stone-500 hover:text-stone-300 transition-colors">
+        <div className="text-center pt-3 border-t border-[var(--border)]/50">
+          <Link href="/" className="text-[13px] text-[var(--text-muted)] hover:text-[var(--accent)] transition-colors">
             ← Wróć do strony głównej
           </Link>
         </div>
-
       </div>
     </div>
   );

@@ -16,6 +16,39 @@ const supabase = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY!
 );
 
+// Zabezpieczenie idempotencji w pamięci procesu (uzupełnienie tabeli processed_stripe_events w bazie)
+const inMemoryProcessedEvents = new Set<string>();
+
+async function claimStripeEvent(eventId: string): Promise<boolean> {
+  if (inMemoryProcessedEvents.has(eventId)) return false;
+
+  try {
+    const { error } = await supabase
+      .from('processed_stripe_events')
+      .insert({ id: eventId });
+
+    if (!error) {
+      inMemoryProcessedEvents.add(eventId);
+      return true;
+    }
+
+    // 23505 = unique_violation -> zdarzenie zostało już przetworzone
+    if (error.code === '23505') {
+      inMemoryProcessedEvents.add(eventId);
+      return false;
+    }
+
+    // Jeśli tabela nie istnieje jeszcze w bazie, logujemy ostrzeżenie i polegamy na pamięci procesu
+    console.warn('Tabela processed_stripe_events niedostępna (fallback in-memory):', error.code);
+    inMemoryProcessedEvents.add(eventId);
+    return true;
+  } catch (err) {
+    console.warn('Błąd sprawdzania idempotencji Stripe (fallback in-memory):', err);
+    inMemoryProcessedEvents.add(eventId);
+    return true;
+  }
+}
+
 export async function POST(request: Request) {
   const body = await request.text();
   const signature = request.headers.get('stripe-signature');
@@ -34,12 +67,26 @@ export async function POST(request: Request) {
     );
   } catch (err: any) {
     console.error(`Błąd weryfikacji webhooka Stripe: ${err.message}`);
-    return new Response(`Webhook Error: ${err.message}`, { status: 400 });
+    return new Response('Nieprawidłowy podpis webhooka', { status: 400 });
   }
 
   // Obsługa sfinalizowania płatności
   if (event.type === 'checkout.session.completed') {
     const session = event.data.object as Stripe.Checkout.Session;
+
+    // 1. Weryfikacja faktycznego opłacenia transakcji (ważne dla asynchronicznych metod płatności)
+    if (session.payment_status !== 'paid') {
+      console.log(`Pominięto nieopłaconą sesję Stripe ${session.id} (status: ${session.payment_status})`);
+      return NextResponse.json({ received: true });
+    }
+
+    // 2. Ochrona przed podwójnym naliczeniem (idempotencja po event.id)
+    const isNewEvent = await claimStripeEvent(event.id);
+    if (!isNewEvent) {
+      console.log(`Zduplikowane zdarzenie Stripe ${event.id} — pominięto.`);
+      return NextResponse.json({ received: true, duplicate: true });
+    }
+
     const metadata = session.metadata;
     const customerEmail = session.customer_details?.email || metadata?.userEmail;
 
@@ -60,26 +107,28 @@ export async function POST(request: Request) {
 
       // 1. OBSŁUGA ZAKUPU JEDNORAZOWYCH TOKENÓW
       if (purchaseType === 'tokens') {
-        const tokenAmount = parseInt(metadata.tokenAmount || '0');
+        const tokenAmount = parseInt(metadata.tokenAmount || '0', 10);
+        if (!Number.isInteger(tokenAmount) || tokenAmount <= 0 || tokenAmount > 100) {
+          console.error(`Nieprawidłowa liczba tokenów w metadanych Stripe: ${metadata.tokenAmount}`);
+          return NextResponse.json({ error: 'Nieprawidłowe dane transakcji' }, { status: 400 });
+        }
 
         try {
-          const { data: profile, error: fetchError } = await supabase
+          // Atomowe dodanie tokenów przez RPC (ochrona przed race condition)
+          const { error: rpcError } = await supabase.rpc('increment_credits_dynamic', {
+            user_id_param: userId,
+            amount_param: tokenAmount,
+          });
+
+          if (rpcError) throw rpcError;
+
+          const { data: updatedProfile } = await supabase
             .from('profiles')
             .select('essay_credits')
             .eq('id', userId)
             .single();
 
-          if (fetchError) throw fetchError;
-
-          const currentCredits = profile?.essay_credits || 0;
-          const newCredits = currentCredits + tokenAmount;
-
-          const { error: updateError } = await supabase
-            .from('profiles')
-            .update({ essay_credits: newCredits })
-            .eq('id', userId);
-
-          if (updateError) throw updateError;
+          const newCredits = updatedProfile?.essay_credits ?? tokenAmount;
 
           console.log(`Pomyślnie dodano ${tokenAmount} tokenów dla użytkownika ${userId}`);
 
@@ -120,7 +169,7 @@ export async function POST(request: Request) {
           }
         } catch (dbError: any) {
           console.error('Błąd aktualizacji bazy przy tokenach:', dbError.message);
-          return NextResponse.json({ error: dbError.message }, { status: 500 });
+          return NextResponse.json({ error: 'Błąd aktualizacji salda tokenów' }, { status: 500 });
         }
 
       // 2. OBSŁUGA ZAKUPU PAKIETU / SUBSKRYPCJI
@@ -144,7 +193,7 @@ export async function POST(request: Request) {
         try {
           const { data: profile, error: fetchError } = await supabase
             .from('profiles')
-            .select('essay_credits, expires_at')
+            .select('expires_at')
             .eq('id', userId)
             .single();
 
@@ -156,26 +205,29 @@ export async function POST(request: Request) {
           if (profile?.expires_at) {
             const currentExp = new Date(profile.expires_at);
             if (currentExp > now) {
-              baseDate = currentExp; // Przedłużamy istniejący pakiet!
+              baseDate = currentExp;
             }
           }
 
           const newExpirationDate = new Date(baseDate);
           newExpirationDate.setDate(newExpirationDate.getDate() + daysToAdd);
 
-          const currentCredits = profile?.essay_credits || 0;
-          const newCredits = currentCredits + tokenIncrement;
-
           const { error: subUpdateError } = await supabase
             .from('profiles')
             .update({
               subscription_status: tier,
               expires_at: newExpirationDate.toISOString(),
-              essay_credits: newCredits,
             })
             .eq('id', userId);
 
           if (subUpdateError) throw subUpdateError;
+
+          // Atomowe dopisanie startowych tokenów pakietu
+          const { error: creditRpcError } = await supabase.rpc('increment_credits_dynamic', {
+            user_id_param: userId,
+            amount_param: tokenIncrement,
+          });
+          if (creditRpcError) throw creditRpcError;
 
           console.log(`Pomyślnie zaktualizowano subskrypcję ${tier} dla użytkownika ${userId}. Nowa data: ${newExpirationDate.toISOString()}`);
 
@@ -225,7 +277,7 @@ export async function POST(request: Request) {
           }
         } catch (dbError: any) {
           console.error('Błąd aktualizacji bazy przy subskrypcji:', dbError.message);
-          return NextResponse.json({ error: dbError.message }, { status: 500 });
+          return NextResponse.json({ error: 'Błąd aktualizacji pakietu' }, { status: 500 });
         }
       }
     }

@@ -98,124 +98,131 @@ export const PersonalNotesModal: React.FC<PersonalNotesModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 bg-stone-950/80 backdrop-blur-md flex items-center justify-center p-4 z-50 animate-slide-in">
-      <div className={`w-full max-w-3xl rounded-3xl border ${currentTheme.cardBorder} ${currentTheme.cardBg} flex flex-col max-h-[85vh] shadow-2xl ${currentTheme.glow}`}>
-        
+    <div
+      className="fixed inset-0 bg-black/65 backdrop-blur-sm flex items-center justify-center p-4 z-50"
+      role="dialog"
+      aria-modal="true"
+      aria-label="Zapisane cytaty"
+    >
+      <div className="fixed inset-0" onClick={onClose} />
+      <div className="cozy-card relative w-full max-w-3xl rounded-[24px] flex flex-col max-h-[85vh] overflow-hidden">
         {/* Nagłówek */}
-        <div className="p-6 border-b border-stone-800/60 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <span className="text-2xl animate-pulse">⭐</span>
-            <div>
-              <h2 className="text-lg font-serif font-bold text-stone-100">
-                Mój Przytulny Zeszyt z Cytatami
-              </h2>
-              <p className="text-[10px] uppercase tracking-widest text-amber-500 font-semibold mt-0.5">
-                Kieszeń z zapamiętaną wiedzą ({personalNotes.length} / 100)
-              </p>
-            </div>
+        <div className="p-6 border-b border-[var(--border)]/60 flex items-center justify-between gap-4">
+          <div>
+            <h2 className="text-xl font-serif font-medium text-[var(--text)]">
+              Zapisane cytaty
+            </h2>
+            <p className="text-[13px] text-[var(--text-muted)] mt-0.5 tabular-nums">
+              Twój podręczny zeszyt ({personalNotes.length} / 100)
+            </p>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-xl hover:bg-stone-900 text-stone-400 hover:text-stone-200 transition-all border border-stone-850"
+            aria-label="Zamknij"
+            className="p-2 rounded-full hover:bg-[var(--surface-2)] text-[var(--text-muted)] hover:text-[var(--text)] transition-colors cursor-pointer"
           >
-            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+            <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+              <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
             </svg>
           </button>
         </div>
 
         {/* Scrollable Body */}
-        <div className="p-6 overflow-y-auto flex-1 flex flex-col gap-5 scrollbar-thin scrollbar-thumb-stone-800">
-          
+        <div className="p-6 overflow-y-auto scroll-region flex-1 flex flex-col gap-5">
           {/* GŁÓWNA KARTA AKTYWNEGO PODGLĄDU */}
           {activePreview ? (
-            <div className="p-6 rounded-2xl border border-amber-600/20 bg-[#1c1613] flex flex-col gap-4 shadow-md transition-all">
-              <div className="flex justify-between items-center border-b border-stone-800/60 pb-2.5">
-                <span className="text-[9px] uppercase tracking-widest text-amber-400 font-extrabold flex items-center gap-1.5">
-                  <span>📖</span> Aktywny podgląd cytatu
+            <div className="p-6 rounded-[20px] border border-[var(--accent)]/25 bg-[var(--surface-2)] flex flex-col gap-4">
+              <div className="flex justify-between items-center gap-3 border-b border-[var(--border)]/50 pb-3">
+                <span className="text-[13px] font-medium text-[var(--accent)]">
+                  Podgląd cytatu
                 </span>
                 {activePreview.source && (
-                  <span className="text-[9px] uppercase tracking-widest text-amber-500 font-bold bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">
-                    📍 {activePreview.source}
+                  <span className="text-[13px] text-[var(--text-muted)] bg-[var(--surface)] px-3 py-0.5 rounded-full border border-[var(--border)]/60">
+                    {activePreview.source}
                   </span>
                 )}
               </div>
-              
-              <p className="text-sm sm:text-base text-amber-100/95 italic leading-relaxed font-serif pr-4 select-text">
-                &quot;{activePreview.content}&quot;
+
+              <p className="text-base sm:text-lg text-[var(--text)] italic leading-[1.65] font-serif select-text">
+                „{activePreview.content}”
               </p>
-              
-              <div className="flex justify-between items-center mt-1 pt-3 border-t border-stone-800/40">
-                <span className="text-[9px] text-stone-500 font-mono">
+
+              <div className="flex flex-wrap justify-between items-center gap-3 pt-3 border-t border-[var(--border)]/50">
+                <span className="text-[13px] text-[var(--text-muted)] tabular-nums">
                   Zapisano: {new Date(activePreview.created_at).toLocaleDateString("pl-PL")}
                 </span>
-                <div className="flex items-center gap-2">
-                  {/* Przycisk Usuń w podglądzie */}
+                <div className="flex items-center gap-2.5">
                   <button
                     onClick={(e) => handleDelete(e, activePreview.id)}
-                    className="px-3 py-1.5 rounded-xl border border-red-950/30 text-red-500/80 hover:text-red-400 hover:bg-red-950/10 transition-all text-xs font-semibold flex items-center gap-1"
+                    className="px-3.5 py-2 rounded-full border border-[var(--danger)]/40 text-[var(--danger)] hover:bg-[var(--danger-soft)] transition-all duration-200 active:scale-[0.98] text-[13px] font-medium cursor-pointer"
                   >
-                    <span>🗑️</span> Usuń z zeszytu
+                    Usuń z zeszytu
                   </button>
-                  {/* Przycisk Kopiuj w podglądzie */}
                   <button
                     onClick={() => handleCopy(activePreview.content, activePreview.id)}
-                    className="px-4 py-2 rounded-xl bg-amber-500 text-stone-950 font-bold hover:bg-amber-400 transition-all text-xs flex items-center gap-1.5"
+                    className="px-4 py-2 rounded-full bg-[var(--accent)] hover:bg-[var(--accent-hover)] text-[var(--bg)] font-semibold transition-all duration-200 active:scale-[0.98] text-[13px] cursor-pointer"
                   >
-                    <span>{copiedId === activePreview.id ? "✓" : "📋"}</span>
-                    <span>{copiedId === activePreview.id ? "Skopiowano" : "Kopiuj cytat"}</span>
+                    {copiedId === activePreview.id ? "✓ Skopiowano" : "Kopiuj cytat"}
                   </button>
                 </div>
               </div>
             </div>
           ) : (
-            <div className="text-center py-12 text-stone-500 text-xs border border-dashed border-stone-800 rounded-2xl select-none">
-              😴 Brak zapisanych cytatów. Zaznacz ciekawy tekst w bazie notatek i kliknij gwiazdkę (⭐), aby go tutaj dodać!
+            <div className="text-center py-12 px-6 border border-dashed border-[var(--border)] rounded-[20px] bg-[var(--surface-2)]/40">
+              <p className="font-hand text-2xl text-[var(--text)]">
+                Tu jeszcze pusto. Zapisz coś, co Cię poruszyło.
+              </p>
+              <p className="text-[13px] text-[var(--text-muted)] mt-2 leading-[1.65]">
+                Zaznacz ciekawy fragment w bazie notatek i kliknij ikonę zapisu, aby dodać go do zeszytu.
+              </p>
             </div>
           )}
 
-          {/* CZYSTA, ESTETYCZNA LISTA WSZYSTKICH ZAPISÓW */}
+          {/* LISTA WSZYSTKICH ZAPISÓW */}
           {personalNotes.length > 0 && (
             <div>
-              <h4 className="text-[10px] uppercase tracking-widest text-stone-500 font-bold mb-3 px-1">
-                Wszystkie zapisane fragmenty (kliknij, aby podglądnać)
+              <h4 className="text-[13px] font-medium text-[var(--text-muted)] mb-3 px-1">
+                Wszystkie zapisane fragmenty
               </h4>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                 {personalNotes.map((note) => {
                   const isCurrentActive = activePreview && String(activePreview.id) === String(note.id);
                   return (
                     <div
                       key={note.id}
-                      onClick={() => { playSound("click"); setActivePreview(note); }}
-                      className={`p-4 rounded-2xl border cursor-pointer transition-all flex flex-col gap-2 relative group ${
-                        isCurrentActive 
-                          ? "border-amber-500/40 bg-stone-900/40 shadow-md animate-fade-in" 
-                          : "border-stone-800/40 bg-stone-900/10 hover:bg-stone-900/30 hover:border-stone-800"
+                      onClick={() => {
+                        playSound("click");
+                        setActivePreview(note);
+                      }}
+                      className={`p-4 rounded-[16px] border cursor-pointer transition-all duration-200 flex flex-col gap-2 relative group ${
+                        isCurrentActive
+                          ? "border-[var(--accent)]/50 bg-[var(--surface-2)]"
+                          : "border-[var(--border)]/60 bg-[var(--surface-2)]/50 hover:bg-[var(--surface-2)] hover:border-[var(--border)]"
                       }`}
                     >
-                      {/* Dyskretny kosz na hover w rogu dolnej karty */}
                       <button
                         onClick={(e) => handleDelete(e, note.id)}
-                        className="absolute top-2.5 right-2.5 text-stone-600 hover:text-red-400 p-1 rounded-md hover:bg-stone-950 transition-all opacity-0 group-hover:opacity-100 duration-200"
+                        className="absolute top-3 right-3 text-[var(--text-muted)] hover:text-[var(--danger)] p-1 rounded-full transition-opacity opacity-0 group-hover:opacity-100 duration-200 cursor-pointer"
                         title="Usuń cytat"
+                        aria-label="Usuń cytat"
                       >
-                        <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+                        <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={1.75}>
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
                         </svg>
                       </button>
 
-                      <div className="flex items-center gap-2">
+                      <div className="flex items-center gap-2 pr-6 text-[13px] text-[var(--text-muted)]">
                         {note.source && (
-                          <span className="text-[8px] uppercase tracking-widest text-amber-500 font-bold bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/20">
-                            📍 {note.source}
+                          <span className="text-[var(--accent)] font-medium truncate">
+                            {note.source}
                           </span>
                         )}
-                        <span className="text-[8px] text-stone-600 font-mono">
+                        <span className="tabular-nums shrink-0">
                           {new Date(note.created_at).toLocaleDateString("pl-PL")}
                         </span>
                       </div>
-                      <p className="text-xs text-stone-300 italic leading-relaxed select-text font-serif line-clamp-3">
-                        &quot;{note.content}&quot;
+                      <p className="text-[14px] text-[var(--text)] italic leading-[1.6] select-text font-serif line-clamp-3">
+                        „{note.content}”
                       </p>
                     </div>
                   );
@@ -223,7 +230,6 @@ export const PersonalNotesModal: React.FC<PersonalNotesModalProps> = ({
               </div>
             </div>
           )}
-
         </div>
       </div>
     </div>

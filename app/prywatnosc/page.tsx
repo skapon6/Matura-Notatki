@@ -9,25 +9,27 @@ export default function PolitykaPrywatnosciPage() {
   const currentTheme = getThemeClasses("library");
 
   return (
-    <div className={`min-h-screen flex flex-col ${currentTheme.bg} text-stone-200 font-sans p-6 sm:p-8 items-center`}>
-      <div className="max-w-3xl w-full bg-[#1f1915]/90 border border-amber-950/40 rounded-3xl p-6 sm:p-10 shadow-xl mt-8 flex flex-col gap-6">
+    <div className="relative min-h-dvh flex flex-col bg-[var(--bg)] text-[var(--text)] font-sans p-4 sm:p-8 items-center overflow-x-clip">
+      <div className="lofi-vignette" aria-hidden="true" />
+      <div className="lofi-grain" aria-hidden="true" />
+      <div className="cozy-card relative z-10 max-w-3xl w-full rounded-[24px] p-6 sm:p-10 mt-6 mb-10 flex flex-col gap-6">
 
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-stone-800/60 pb-5 gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-[var(--border)]/60 pb-5 gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold font-serif text-stone-100">Polityka Prywatności</h1>
-            <p className="text-xs text-stone-400 mt-1">Zasady przetwarzania danych osobowych (RODO)</p>
+            <h1 className="text-2xl sm:text-3xl font-serif font-medium text-[var(--text)]">Polityka Prywatności</h1>
+            <p className="text-[13px] text-[var(--text-muted)] mt-1">Zasady przetwarzania danych osobowych (RODO)</p>
           </div>
           <Link
             href="/"
-            className={`self-start sm:self-center text-xs px-3.5 py-1.5 rounded-xl border ${currentTheme.btnBorder} ${currentTheme.cardBg} ${currentTheme.subText} hover:text-stone-100 transition-all`}
+            className="self-start sm:self-center text-[13px] px-4 py-2 rounded-full bg-[var(--surface-2)] border border-[var(--border)]/70 text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--accent)]/40 transition-colors"
           >
             ← Wróć do kącika
           </Link>
         </div>
 
         {/* Content */}
-        <div className="text-xs sm:text-sm text-stone-300 space-y-6 leading-relaxed text-left font-sans">
+        <div className="text-[14px] text-[var(--text-muted)] space-y-6 leading-[1.7] text-left font-sans">
           <p className="italic text-stone-400">
             Ostatnia aktualizacja: 21 września 2026 r. Dbamy o Twoją prywatność. Poniższy dokument wyjaśnia, jak zbieramy, przetwarzamy i chronimy Twoje dane osobowe w ramach naszej platformy edukacyjnej, zgodnie z Rozporządzeniem Parlamentu Europejskiego i Rady (UE) 2016/679 z dnia 27 kwietnia 2016 r. (RODO).
           </p>
@@ -48,7 +50,7 @@ export default function PolitykaPrywatnosciPage() {
               <li><strong>Dane rejestracyjne (Supabase Auth):</strong> adres e-mail oraz hasło (hasło jest szyfrowane i administrator nie ma do niego dostępu).</li>
               <li><strong>Dane profilu użytkownika:</strong> stan konta kredytów (essay_credits), rodzaj aktywnego pakietu oraz historia zapisanych notatek osobistych.</li>
               <li><strong>Dane płatności (Stripe):</strong> w przypadku zakupu kredytów lub pakietu, transakcję obsługuje zewnętrzny operator Stripe. Nie przechowujemy ani nie przetwarzamy danych Twoich kart płatniczych — trafiają one bezpośrednio do zabezpieczonego systemu Stripe.</li>
-              <li><strong>Treści przesyłane do analizy AI:</strong> tematy rozprawek, teksty wypracowań oraz transkrypcje mowy (symulator matury ustnej) — przetwarzane wyłącznie w celu generowania oceny i niezwłocznie usuwane z pamięci operacyjnej modelu po zakończeniu sesji.</li>
+              <li><strong>Treści przesyłane do analizy AI:</strong> tematy rozprawek, teksty wypracowań oraz wyniki ocen (w tym wektory semantyczne) są zapisywane w historii Twojego profilu w bazie danych, abyś mógł do nich wracać i śledzić postępy. Transkrypcje mowy z symulatora matury ustnej są przetwarzane w celu wygenerowania oceny.</li>
               <li><strong>Dane techniczne:</strong> adres IP, typ przeglądarki, znaczniki czasu żądań — zbierane automatycznie na potrzeby bezpieczeństwa i diagnostyki technicznej.</li>
             </ul>
           </section>
@@ -75,6 +77,9 @@ export default function PolitykaPrywatnosciPage() {
               <li><strong>Stripe Inc. (USA):</strong> operator płatności realizujący transakcje zakupu pakietów i tokenów. Dane kart płatniczych nie trafiają na nasze serwery. Przetwarzanie odbywa się na podstawie programu certyfikacji EU-US Data Privacy Framework.</li>
               <li><strong>Google LLC (USA) — Gemini API:</strong> treści rozprawek oraz transkrypcje monologów są przesyłane do API Google wyłącznie w celu dokonania oceny merytorycznej. Dane są przetwarzane zgodnie z Google Cloud API Data Processing Addendum — <strong>nie są wykorzystywane przez Google do trenowania publicznych modeli AI</strong>. Przekazywanie danych odbywa się na podstawie programu certyfikacji EU-US Data Privacy Framework oraz SCC.</li>
               <li><strong>Anthropic, PBC (USA) — Claude API:</strong> treści wprowadzanych wypracowań mogą być przesyłane do API firmy Anthropic wyłącznie w celu ich precyzyjnej analizy językowej, stylistycznej i merytorycznej. Dane przesyłane za pośrednictwem komercyjnego interfejsu API <strong>NIE są wykorzystywane przez firmę Anthropic do trenowania publicznych modeli sztucznej inteligencji</strong>. Przekazywanie danych odbywa się na podstawie Standardowych Klauzul Umownych (SCC) oraz programu certyfikacji EU-US Data Privacy Framework.</li>
+              <li><strong>Vercel Inc. (USA):</strong> dostawca infrastruktury hostingowej oraz anonimowej, bezciasteczkowej analityki ruchu (Vercel Analytics).</li>
+              <li><strong>Resend Inc. (USA):</strong> dostawca usług wysyłki wiadomości e-mail (potwierdzenia zakupów, obsługa formularza kontaktowego).</li>
+              <li><strong>GitHub Inc. (USA):</strong> prywatne repozytorium przechowywania materiałów edukacyjnych (bez dostępu do danych osobowych użytkowników).</li>
             </ul>
             <p>
               Wszyscy powyżsi dostawcy działają jako podmioty przetwarzające dane w rozumieniu art. 28 RODO i są zobowiązani do przetwarzania Twoich danych wyłącznie zgodnie z naszymi instrukcjami oraz obowiązującymi przepisami prawa.
@@ -104,7 +109,7 @@ export default function PolitykaPrywatnosciPage() {
             <ul className="list-disc pl-5 space-y-1">
               <li><strong>Cookies niezbędne (sesyjne):</strong> do bezpiecznego utrzymania sesji zalogowanego użytkownika (tokeny autoryzacyjne Supabase Auth). Bez nich bezpieczne zalogowanie i korzystanie z Serwisu nie jest możliwe.</li>
               <li><strong>Local Storage:</strong> zapamiętywanie Twoich osobistych preferencji interfejsu (np. odtwarzacz Lo-Fi, wybrany motyw graficzny platformy).</li>
-              <li><strong>Prywatne śledzenie postępów:</strong> w celu zapewnienia maksymalnej prywatności, informacje o Twoim <strong>łącznym czasie nauki</strong> oraz <strong>statusach przeczytanych notatek</strong> zapisywane są wyłącznie w pamięci Local Storage Twojej przeglądarki. Dane te nie są przesyłane na nasze serwery.</li>
+              <li><strong>Śledzenie postępów:</strong> informacje o Twoim <strong>łącznym czasie nauki</strong> i celu dziennym zapisywane są w Local Storage przeglądarki, natomiast statusy przeczytanych notatek (<code>read_notes</code>) są dodatkowo synchronizowane z Twoim profilem w bazie Supabase, aby były dostępne po ponownym zalogowaniu.</li>
             </ul>
             <p>
               Nie stosujemy cookies o charakterze reklamowym, śledzącym ani zewnętrznym marketingowym. Możesz w każdej chwili zablokować lub usunąć pliki cookies w ustawieniach swojej przeglądarki, jednak może to uniemożliwić prawidłowe działanie platformy oraz zresetować Twój czas nauki.

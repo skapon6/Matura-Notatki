@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { GoogleGenerativeAI } from "@google/generative-ai";
 import { createClient } from "@supabase/supabase-js";
 import { getSupabaseServer } from "../../lib/supabaseServer";
+import { checkRateLimit, isTrustedOrigin } from "../../lib/security";
 
 export const dynamic = "force-dynamic";
 
@@ -47,6 +48,10 @@ export async function POST(req: NextRequest) {
   let userId = "";
 
   try {
+    if (!isTrustedOrigin(req)) {
+      return NextResponse.json({ error: "Niedozwolone źródło żądania." }, { status: 403 });
+    }
+
     // 1. Bezpieczna autoryzacja serwerowa getUser()
     const supabase = await getSupabaseServer();
     const { data: { user }, error: userError } = await supabase.auth.getUser();
@@ -54,6 +59,14 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Brak autoryzacji." }, { status: 401 });
     }
     userId = user.id;
+
+    const rate = checkRateLimit(`generate:${userId}`, 8, 10 * 60 * 1000);
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: "Zbyt wiele zapytań w krótkim czasie. Odczekaj chwilę." },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfterSec) } }
+      );
+    }
 
     // 2. Walidacja tematu
     const { topic } = await req.json();
@@ -111,9 +124,9 @@ Zwróć odpowiedź WYŁĄCZNIE jako obiekt JSON o strukturze zgodnej z poniższy
 
     // 5. 🎯 KASKADA MODELI ZE SPADKIEM W DÓŁ W RAZIE PRZECIĄŻENIA
     const MODELS_TO_TRY = [
+      "gemini-4-hydrogen",
+      "gemini-3.8-flash",
       "gemini-3.7-flash",
-      "gemini-3.6-flash",
-      "gemini-3.5-flash",
       "gemini-2.5-flash"
     ];
 
@@ -142,6 +155,7 @@ Zwróć odpowiedź WYŁĄCZNIE jako obiekt JSON o strukturze zgodnej z poniższy
             generationConfig: {
               responseMimeType: "application/json",
               temperature: 0.35,
+              maxOutputTokens: 4096,
             },
           });
           

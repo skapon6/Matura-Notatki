@@ -7,11 +7,10 @@ interface MaturaCountdownProps {
   currentTheme: any;
 }
 
-export function MaturaCountdown({ currentTheme }: MaturaCountdownProps) {
+export function MaturaCountdown({}: MaturaCountdownProps) {
   const [isCollapsed, setIsCollapsed] = useState<boolean>(false);
   const [timeLeft, setTimeLeft] = useState({ days: 0, hours: 0, minutes: 0, seconds: 0 });
 
-  // 1. Odczytanie stanu z pamięci podręcznej
   useEffect(() => {
     const saved = localStorage.getItem("matura_countdown_collapsed");
     if (saved === "true") {
@@ -19,7 +18,6 @@ export function MaturaCountdown({ currentTheme }: MaturaCountdownProps) {
     }
   }, []);
 
-  // 2. Przełączanie widoczności
   const handleToggle = () => {
     try {
       playSound("click");
@@ -31,7 +29,6 @@ export function MaturaCountdown({ currentTheme }: MaturaCountdownProps) {
     localStorage.setItem("matura_countdown_collapsed", String(newValue));
   };
 
-  // 3. Obliczanie czasu (przykład ustawiony na maj 2027)
   useEffect(() => {
     const targetDate = new Date("2027-05-04T09:00:00").getTime();
 
@@ -55,67 +52,49 @@ export function MaturaCountdown({ currentTheme }: MaturaCountdownProps) {
     return () => clearInterval(interval);
   }, []);
 
+  const tiles = [
+    { value: timeLeft.days, label: "dni", tilt: "-rotate-[0.6deg]" },
+    { value: String(timeLeft.hours).padStart(2, "0"), label: "godz", tilt: "rotate-[0.4deg]" },
+    { value: String(timeLeft.minutes).padStart(2, "0"), label: "min", tilt: "-rotate-[0.35deg]" },
+    { value: String(timeLeft.seconds).padStart(2, "0"), label: "sek", tilt: "rotate-[0.5deg]", accent: true },
+  ];
+
   return (
-    <div className={`relative rounded-3xl p-5 border ${currentTheme.cardBorder} ${currentTheme.cardBg} transition-all duration-300 shadow-md`}>
-      
-      {/* NAGŁÓWEK Z CZYTELNYM PRZYCISKIEM KONTROLNYM */}
+    <div className="cozy-card cozy-card-interactive p-5 rounded-[22px]">
       <div className="flex items-center justify-between select-none">
-        <div className="flex items-center gap-2">
-          <span className="text-base">📅</span>
-          <h3 className="text-xs uppercase tracking-widest text-amber-500 font-semibold">
-            Czas do matury
-          </h3>
-        </div>
-        
-        {/* Wyraźny przycisk z tekstem i ikoną */}
+        <h3 className="text-[13px] font-medium text-[var(--text-muted)]">
+          Do matury
+        </h3>
+
         <button
           onClick={handleToggle}
-          className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-stone-800 bg-stone-950/60 hover:bg-stone-900 text-[10px] font-bold text-stone-400 hover:text-amber-500 transition-all"
+          className="text-[13px] text-[var(--text-muted)] hover:text-[var(--accent)] active:scale-[0.98] transition-colors duration-200 cursor-pointer"
         >
-          <span>{isCollapsed ? "Pokaż" : "Ukryj"}</span>
-          <span className="text-xs leading-none">{isCollapsed ? "👁️" : "🙈"}</span>
+          {isCollapsed ? "Pokaż" : "Ukryj"}
         </button>
       </div>
 
-      {/* PANEL ZWIJANIA */}
-      <div 
-        className={`transition-all duration-300 overflow-hidden ${
-          isCollapsed 
-            ? "max-h-0 opacity-0 mt-0" 
-            : "max-h-40 opacity-100 mt-4"
-        }`}
-      >
-        <div className="grid grid-cols-4 gap-2 text-center">
-          <div className="bg-stone-950/40 p-2 rounded-xl border border-stone-850">
-            <span className="block text-xl font-extrabold text-stone-100 font-mono">
-              {timeLeft.days}
-            </span>
-            <span className="text-[9px] text-stone-500 uppercase tracking-wider">dni</span>
-          </div>
-          <div className="bg-stone-950/40 p-2 rounded-xl border border-stone-850">
-            <span className="block text-xl font-extrabold text-stone-100 font-mono">
-              {String(timeLeft.hours).padStart(2, '0')}
-            </span>
-            <span className="text-[9px] text-stone-500 uppercase tracking-wider">godz</span>
-          </div>
-          <div className="bg-stone-950/40 p-2 rounded-xl border border-stone-850">
-            <span className="block text-xl font-extrabold text-stone-100 font-mono">
-              {String(timeLeft.minutes).padStart(2, '0')}
-            </span>
-            <span className="text-[9px] text-stone-500 uppercase tracking-wider">min</span>
-          </div>
-          <div className="bg-stone-950/40 p-2 rounded-xl border border-stone-850">
-            <span className="block text-xl font-extrabold text-amber-500 font-mono">
-              {String(timeLeft.seconds).padStart(2, '0')}
-            </span>
-            <span className="text-[9px] text-stone-500 uppercase tracking-wider">sek</span>
-          </div>
+      {!isCollapsed && (
+        <div className="mt-4 grid grid-cols-4 gap-2 text-center">
+          {tiles.map((item) => (
+            <div
+              key={item.label}
+              className={`flip-tile py-2.5 px-1 ${item.tilt} transition-transform duration-300`}
+            >
+              <span
+                className={`block text-xl font-serif font-medium tabular-nums leading-tight ${
+                  item.accent ? "text-[var(--accent)] countdown-seconds-tick" : "text-[var(--text)]"
+                }`}
+              >
+                {item.value}
+              </span>
+              <span className="text-[13px] text-[var(--text-muted)] mt-1 block">
+                {item.label}
+              </span>
+            </div>
+          ))}
         </div>
-        
-        <p className="text-[10px] text-stone-500 text-center mt-3 italic select-none">
-          Każda sekunda przybliża Cię do celu. Spokojnie, dasz radę! ☕
-        </p>
-      </div>
+      )}
     </div>
   );
 }

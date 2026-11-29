@@ -3,6 +3,7 @@ import { createServerClient } from '@supabase/ssr';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import Stripe from 'stripe';
+import { checkRateLimit, getTrustedAppOrigin, isTrustedOrigin } from '@/app/lib/security';
 
 const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
   apiVersion: '2023-10-16' as any,
@@ -12,6 +13,10 @@ const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
 const PAYMENTS_TEMPORARILY_DISABLED = false;
 
 export async function POST(request: Request) {
+  if (!isTrustedOrigin(request)) {
+    return NextResponse.json({ error: 'Niedozwolone źródło żądania.' }, { status: 403 });
+  }
+
   // 1. Bezpieczna blokada na czas prac technicznych
   if (PAYMENTS_TEMPORARILY_DISABLED) {
     return NextResponse.json(
@@ -37,6 +42,14 @@ export async function POST(request: Request) {
   const { data: { user }, error: authError } = await supabase.auth.getUser();
   if (authError || !user) {
     return NextResponse.json({ error: 'Niezalogowany użytkownik' }, { status: 401 });
+  }
+
+  const rate = checkRateLimit(`checkout:${user.id}`, 10, 10 * 60 * 1000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: 'Zbyt wiele prób płatności. Odczekaj chwilę i spróbuj ponownie.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+    );
   }
 
   try {
@@ -104,20 +117,22 @@ export async function POST(request: Request) {
       metadata.subscriptionTier = tier;
     }
 
+    const appOrigin = getTrustedAppOrigin();
+
     // Tworzenie sesji płatniczej Stripe Checkout (Automatyczne metody + Prefill Email)
     const checkoutSession = await stripe.checkout.sessions.create({
-      customer_email: user.email, // <--- AUTOMATYCZNIE UZUPEŁNIA I BLOKUJE EMAIL UCZNIA
-      allow_promotion_codes: true, // <--- ODBLOKOWUJE KODY RABATOWE
+      customer_email: user.email,
+      allow_promotion_codes: true,
       line_items: lineItems,
       mode: mode,
-      success_url: `${request.headers.get('origin')}/?payment=success`,
-      cancel_url: `${request.headers.get('origin')}/`,
+      success_url: `${appOrigin}/?payment=success`,
+      cancel_url: `${appOrigin}/`,
       metadata: metadata,
     });
 
     return NextResponse.json({ url: checkoutSession.url });
   } catch (err: any) {
     console.error('Błąd tworzenia sesji Checkout:', err);
-    return NextResponse.json({ error: err.message }, { status: 500 });
+    return NextResponse.json({ error: 'Nie udało się utworzyć sesji płatności.' }, { status: 500 });
   }
 }

@@ -3,6 +3,7 @@ import { createServerClient } from '@supabase/ssr';
 import { createClient } from '@supabase/supabase-js';
 import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
+import { checkRateLimit, isTrustedOrigin, validateAllowedImageUrl } from '@/app/lib/security';
 
 const ckeOralGuidelines = `
 WYTYCZNE CKE – OCENIANIE EGZAMINU USTNEGO Z JĘZYKA POLSKIEGO (FORMUŁA 2023 – POZIOM PODSTAWOWY)
@@ -33,26 +34,40 @@ const supabaseAdmin = createClient(
   process.env.SUPABASE_SERVICE_ROLE_KEY!
 );
 
+const MAX_IMAGE_BYTES = 5 * 1024 * 1024; // 5 MB
+
 async function getBase64Image(url: string) {
   try {
-    let absoluteUrl = url;
-    if (url.startsWith("/")) {
-      const baseUrl = process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000";
-      absoluteUrl = `${baseUrl}${url}`;
+    const safeUrl = validateAllowedImageUrl(url);
+    if (!safeUrl) {
+      console.warn("-> Zablokowano niedozwolony URL obrazu bodźcowego (SSRF protection).");
+      return null;
     }
-    
-    console.log("-> Serwer pobiera obraz z absolutnego URL:", absoluteUrl);
-    
-    const response = await fetch(absoluteUrl);
+
+    const response = await fetch(safeUrl, {
+      signal: AbortSignal.timeout(8000),
+      redirect: 'error',
+    });
     if (!response.ok) {
       throw new Error(`Błąd pobierania obrazu. Status HTTP: ${response.status}`);
     }
-    
-    const contentType = response.headers.get('content-type') || 'image/jpeg';
+
+    const contentType = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+    if (!contentType.startsWith('image/')) {
+      throw new Error(`Niedozwolony Content-Type zasobu: ${contentType}`);
+    }
+
+    const contentLength = parseInt(response.headers.get('content-length') || '0', 10);
+    if (contentLength > MAX_IMAGE_BYTES) {
+      throw new Error('Obraz przekracza maksymalny rozmiar 5 MB.');
+    }
+
     const arrayBuffer = await response.arrayBuffer();
+    if (arrayBuffer.byteLength > MAX_IMAGE_BYTES) {
+      throw new Error('Obraz przekracza maksymalny rozmiar 5 MB.');
+    }
+
     const base64 = Buffer.from(arrayBuffer).toString('base64');
-    
-    console.log("-> Obraz pomyślnie pobrany i przekonwertowany na Base64");
     return { base64, contentType };
   } catch (e: any) {
     console.error("!!! Błąd pobierania obrazu bodźcowego do analizy AI:", e?.message || e);
@@ -61,6 +76,10 @@ async function getBase64Image(url: string) {
 }
 
 export async function POST(request: Request) {
+  if (!isTrustedOrigin(request)) {
+    return NextResponse.json({ error: 'Niedozwolone źródło żądania.' }, { status: 403 });
+  }
+
   const cookieStore = await cookies();
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -79,21 +98,48 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: 'Niezalogowany użytkownik' }, { status: 401 });
   }
 
-  let creditDeducted = false;
-  const examMode = "both"; // domyślny tryb awaryjny
+  const rate = checkRateLimit(`oral:${user.id}`, 6, 10 * 60 * 1000);
+  if (!rate.allowed) {
+    return NextResponse.json(
+      { error: 'Zbyt wiele prób oceny w krótkim czasie. Odczekaj chwilę.' },
+      { status: 429, headers: { 'Retry-After': String(rate.retryAfterSec) } }
+    );
+  }
 
-  // Inicjalizujemy koszt egzaminu na poziomie wyjściowym
+  let creditDeducted = false;
   let KOSZT_EGZAMINU = 3;
 
   try {
-    const { publicQuestion, unseenQuestion, draftPublic, draftUnseen, speech, unseenImageUrl, examMode: receivedMode } = await request.json();
+    const body = await request.json();
+    const { publicQuestion, unseenQuestion, draftPublic, draftUnseen, speech, unseenImageUrl, examMode: receivedMode } = body || {};
 
-    if (!publicQuestion || !unseenQuestion || !speech) {
+    if (
+      !publicQuestion ||
+      typeof publicQuestion.question !== 'string' ||
+      !unseenQuestion ||
+      typeof unseenQuestion.question !== 'string' ||
+      typeof speech !== 'string' ||
+      !speech.trim()
+    ) {
       return NextResponse.json({ error: 'Brak wymaganych danych egzaminacyjnych' }, { status: 400 });
     }
 
-    const mode = receivedMode || "both";
+    const ALLOWED_MODES = ["both", "public_only", "unseen_only"] as const;
+    const mode = receivedMode === undefined ? "both" : receivedMode;
+    if (typeof mode !== "string" || !(ALLOWED_MODES as readonly string[]).includes(mode)) {
+      return NextResponse.json({ error: 'Nieprawidłowy tryb egzaminu.' }, { status: 400 });
+    }
     KOSZT_EGZAMINU = mode === "both" ? 3 : 2;
+
+    if (draftPublic !== undefined && typeof draftPublic !== 'string') {
+      return NextResponse.json({ error: 'Nieprawidłowy format brudnopisu.' }, { status: 400 });
+    }
+    if (draftUnseen !== undefined && typeof draftUnseen !== 'string') {
+      return NextResponse.json({ error: 'Nieprawidłowy format brudnopisu.' }, { status: 400 });
+    }
+    if (unseenQuestion.stimulus_text !== undefined && typeof unseenQuestion.stimulus_text !== 'string') {
+      return NextResponse.json({ error: 'Nieprawidłowy format tekstu źródłowego.' }, { status: 400 });
+    }
 
     // --- WALIDACJA MAKSYMALNEJ DŁUGOŚCI ZNAKÓW (Zabezpieczenie przed DoS / przeciążeniem pamięci) ---
     if (speech.length > 25000) {
@@ -104,6 +150,9 @@ export async function POST(request: Request) {
     }
     if ((draftPublic && draftPublic.length > 5000) || (draftUnseen && draftUnseen.length > 5000)) {
       return NextResponse.json({ error: "Brudnopisy notatek przekraczają limit długości." }, { status: 400 });
+    }
+    if (unseenQuestion.stimulus_text && unseenQuestion.stimulus_text.length > 5000) {
+      return NextResponse.json({ error: "Tekst źródłowy przekracza limit długości." }, { status: 400 });
     }
 
     const wordCount = speech.split(/\s+/).filter(Boolean).length;
@@ -267,8 +316,8 @@ export async function POST(request: Request) {
       }
     }
 
-    // --- PODWÓJNY SYSTEM ZABEZPIECZEŃ (FALLBACK MODELI DLA MATURY USTNEJ) ---
-    const MODELS_TO_TRY = ["gemini-3.7-flash","gemini-3.6-flash","gemini-3.5-flash","gemini-2.5-flash"];
+    // --- SYSTEM ZABEZPIECZEŃ (FALLBACK MODELI DLA MATURY USTNEJ) ---
+    const MODELS_TO_TRY = ["gemini-4-hydrogen", "gemini-3.8-flash", "gemini-3.7-flash", "gemini-2.5-flash"];
     let response: any = null;
     let data: any = null;
     let finalModelUsed = "";
@@ -285,12 +334,20 @@ export async function POST(request: Request) {
           console.log(`  -> Wywołanie ${currentModelName} - Ustna (Próba ${i + 1}/${maxRetries})...`);
           
           response = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${currentModelName}:generateContent?key=${process.env.GEMINI_API_KEY}`,
+            `https://generativelanguage.googleapis.com/v1beta/models/${currentModelName}:generateContent`,
             {
               method: 'POST',
-              headers: { 'Content-Type': 'application/json' },
+              headers: {
+                'Content-Type': 'application/json',
+                'x-goog-api-key': process.env.GEMINI_API_KEY || '',
+              },
+              signal: AbortSignal.timeout(25000),
               body: JSON.stringify({
-                contents: [{ parts: parts }]
+                contents: [{ parts: parts }],
+                generationConfig: {
+                  maxOutputTokens: 4096,
+                  responseMimeType: 'application/json',
+                },
               })
             }
           );

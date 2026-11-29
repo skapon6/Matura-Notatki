@@ -1,26 +1,627 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
+
+  /* Core warm lofi palette */
+  --bg: #1c1815;
+  --surface: #2a231e;
+  --surface-top: #302822;
+  --surface-note: #322923;
+  --surface-note-hover: #392f28;
+  --surface-2: #342c26;
+  --border: #423831;
+  --text: #e8dcc8;
+  --text-muted: #b9ac99;
+  --accent: #e0a458;
+  --accent-hover: #ebb46c;
+  --accent-soft: rgba(224, 164, 88, 0.14);
+  --accent-2: #8a9a7b;
+  --accent-2-soft: rgba(138, 154, 123, 0.15);
+  --danger: #c9724f;
+  --danger-soft: rgba(201, 114, 79, 0.14);
+  --warm-2: #c9724f;
+
+  /* Sticky-note paper tokens */
+  --paper-bg: #e9d9b8;
+  --paper-text: #231911;
+  --paper-muted: #4a3b2c;
+  --paper-tape: rgba(201, 114, 79, 0.56);
+
+  /* Radii */
+  --radius-card: 20px;
+  --radius-card-lg: 24px;
+  --radius-control: 14px;
+  --radius-pill: 9999px;
+
+  /* Shadows & glows */
+  --shadow-card: 0 10px 28px rgba(8, 6, 4, 0.36), 0 1px 0 rgba(232, 220, 200, 0.05) inset;
+  --shadow-card-hover: 0 14px 34px rgba(8, 6, 4, 0.44), 0 0 24px rgba(224, 164, 88, 0.07);
+  --shadow-pill-active: 0 3px 10px rgba(224, 164, 88, 0.24), inset 0 1px 2px rgba(28, 24, 21, 0.3);
+  --shadow-paper: 0 12px 30px rgba(10, 7, 5, 0.45);
+  --shadow-pomodoro: 0 0 80px rgba(224, 164, 88, 0.12), 0 10px 30px rgba(10, 7, 5, 0.36), 0 1px 0 rgba(232, 220, 200, 0.05) inset;
+  --shadow-pomodoro-active: 0 0 96px rgba(224, 164, 88, 0.22), 0 12px 34px rgba(10, 7, 5, 0.42), 0 1px 0 rgba(232, 220, 200, 0.06) inset;
+}
+
+/* Optional climate variants preserving contrast and token structure */
+[data-theme="rainy"] {
+  --bg: #171b20;
+  --surface: #222931;
+  --surface-top: #272f38;
+  --surface-note: #252c35;
+  --surface-note-hover: #2b333d;
+  --surface-2: #2d3640;
+  --border: #3a4552;
+  --text: #e6ecf2;
+  --text-muted: #adbac8;
+  --accent: #e0a458;
+  --accent-hover: #ebb46c;
+}
+
+[data-theme="fireplace"] {
+  --bg: #201715;
+  --surface: #2e211e;
+  --surface-top: #342622;
+  --surface-note: #312320;
+  --surface-note-hover: #382825;
+  --surface-2: #3b2a26;
+  --border: #4c3832;
+  --text: #efe2d2;
+  --text-muted: #c2afa0;
+  --accent: #e0a458;
+  --accent-hover: #ebb46c;
+}
+
+[data-theme="minimal"] {
+  --bg: #141416;
+  --surface: #1d1d20;
+  --surface-top: #212125;
+  --surface-note: #1f1f23;
+  --surface-note-hover: #26262b;
+  --surface-2: #27272c;
+  --border: #36363d;
+  --text: #ececef;
+  --text-muted: #a1a1aa;
+  --accent: #d4d4d8;
+  --accent-hover: #e4e4e7;
+  --accent-soft: rgba(212, 212, 216, 0.13);
+  --accent-2: #8ea896;
+  --accent-2-soft: rgba(142, 168, 150, 0.15);
+  --danger: #d17a70;
+  --danger-soft: rgba(209, 122, 112, 0.14);
+  --warm-2: #a1a1aa;
+  --shadow-pomodoro: 0 0 64px rgba(212, 212, 216, 0.06), 0 10px 30px rgba(0, 0, 0, 0.42), 0 1px 0 rgba(255, 255, 255, 0.04) inset;
+  --shadow-pomodoro-active: 0 0 80px rgba(212, 212, 216, 0.11), 0 12px 34px rgba(0, 0, 0, 0.48), 0 1px 0 rgba(255, 255, 255, 0.06) inset;
+}
+
+[data-theme="minimal"] .lofi-vignette {
+  background:
+    radial-gradient(620px circle at 88% 22%, rgba(255, 255, 255, 0.04) 0%, transparent 65%),
+    radial-gradient(ellipse at 50% 42%, transparent 50%, rgba(0, 0, 0, 0.44) 100%);
+}
+
+[data-theme="minimal"] .flip-tile {
+  background: linear-gradient(
+    to bottom,
+    var(--surface-2) 0%,
+    var(--surface-2) 49.5%,
+    rgba(0, 0, 0, 0.5) 49.5%,
+    rgba(0, 0, 0, 0.5) 51%,
+    #19191c 51%,
+    #19191c 100%
+  );
 }
 
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --color-background: var(--bg);
+  --color-foreground: var(--text);
+  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-fraunces), Georgia, Cambria, serif;
+  --font-hand: var(--font-caveat), cursive;
+  --font-mono: var(--font-geist-mono), ui-monospace, SFMono-Regular, monospace;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  scroll-padding-top: 84px;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+  letter-spacing: 0.005em;
+  text-rendering: optimizeLegibility;
+}
+
+h1, h2, h3, h4 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}
+
+/* Clear amber keyboard focus ring */
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Background-only atmosphere layers (never over text blocks) */
+.lofi-vignette {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(
+      620px circle at 88% 22%,
+      rgba(224, 164, 88, 0.11) 0%,
+      transparent 65%
+    ),
+    radial-gradient(
+      560px circle at 10% 10%,
+      rgba(201, 114, 79, 0.07) 0%,
+      transparent 62%
+    ),
+    radial-gradient(
+      ellipse at 50% 42%,
+      transparent 48%,
+      rgba(10, 7, 5, 0.44) 100%
+    );
+}
+
+.lofi-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.065;
+  mix-blend-mode: screen;
+  background-size: 180px 180px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180' viewBox='0 0 180 180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+}
+
+/* Cozy cards & micro-interactions */
+.cozy-card {
+  background: linear-gradient(180deg, var(--surface-top) 0%, var(--surface) 100%);
+  border: 1px solid rgba(66, 56, 49, 0.6);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  transition: transform 300ms ease, box-shadow 300ms ease, border-color 300ms ease, background-color 300ms ease;
+}
+
+.cozy-card-interactive:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover);
+  border-color: rgba(224, 164, 88, 0.28);
+}
+
+/* Warm frosted glass surfaces */
+.cozy-header-glass {
+  background: color-mix(in srgb, var(--bg) 80%, transparent);
+  backdrop-filter: blur(14px) saturate(118%);
+  -webkit-backdrop-filter: blur(14px) saturate(118%);
+  box-shadow:
+    0 8px 26px rgba(10, 7, 5, 0.34),
+    inset 0 -1px 0 rgba(232, 220, 200, 0.06);
+}
+
+.cozy-glass {
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  backdrop-filter: blur(12px) saturate(118%);
+  -webkit-backdrop-filter: blur(12px) saturate(118%);
+  border: 1px solid rgba(232, 220, 200, 0.1);
+  box-shadow:
+    0 12px 30px rgba(8, 6, 4, 0.38),
+    inset 0 1px 0 rgba(232, 220, 200, 0.08);
+}
+
+/* Subtle warm cursor spotlight on interactive cards */
+.cozy-spotlight {
+  position: relative;
+  overflow: hidden;
+}
+
+.cozy-spotlight::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0;
+  transition: opacity 320ms ease;
+  background: radial-gradient(
+    240px circle at var(--mx, 50%) var(--my, 50%),
+    rgba(224, 164, 88, 0.08),
+    transparent 68%
+  );
+}
+
+.cozy-spotlight:hover::after {
+  opacity: 1;
+}
+
+.cozy-note-card {
+  background: linear-gradient(180deg, var(--surface-note) 0%, var(--surface) 100%);
+  border: 1px solid rgba(66, 56, 49, 0.65);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  transition: transform 300ms ease, box-shadow 300ms ease, border-color 300ms ease, background 300ms ease;
+}
+
+.cozy-note-card:hover {
+  transform: translateY(-2px);
+  background: linear-gradient(180deg, var(--surface-note-hover) 0%, var(--surface-note) 100%);
+  box-shadow: 0 12px 28px rgba(8, 6, 4, 0.38), 0 0 18px rgba(224, 164, 88, 0.06);
+  border-color: rgba(224, 164, 88, 0.24);
+}
+
+.cozy-pomodoro-card {
+  background: linear-gradient(180deg, var(--surface-top) 0%, var(--surface) 100%);
+  border: 1px solid rgba(66, 56, 49, 0.6);
+  border-radius: var(--radius-card-lg);
+  box-shadow: var(--shadow-pomodoro);
+  transition: transform 300ms ease, box-shadow 400ms ease, border-color 300ms ease;
+}
+
+.cozy-pomodoro-card:hover {
+  transform: translateY(-2px);
+}
+
+.cozy-pomodoro-running {
+  box-shadow: var(--shadow-pomodoro-active);
+  border-color: rgba(224, 164, 88, 0.34);
+}
+
+@keyframes pomodoro-finish-pulse {
+  0% {
+    box-shadow: var(--shadow-pomodoro);
+  }
+  45% {
+    box-shadow: 0 0 110px rgba(224, 164, 88, 0.38), 0 12px 34px rgba(10, 7, 5, 0.4);
+  }
+  100% {
+    box-shadow: var(--shadow-pomodoro);
+  }
+}
+
+.cozy-pomodoro-finished {
+  animation: pomodoro-finish-pulse 1.2s ease 1;
+}
+
+/* Flip-calendar countdown tiles */
+.flip-tile {
+  position: relative;
+  border-radius: 14px;
+  background: linear-gradient(
+    to bottom,
+    var(--surface-2) 0%,
+    var(--surface-2) 49.5%,
+    rgba(16, 12, 9, 0.55) 49.5%,
+    rgba(16, 12, 9, 0.55) 51%,
+    #221d19 51%,
+    #221d19 100%
+  );
+  box-shadow:
+    inset 0 1px 0 rgba(232, 220, 200, 0.06),
+    inset 0 -2px 6px rgba(10, 7, 5, 0.35),
+    0 4px 10px rgba(10, 7, 5, 0.25);
+  border: 1px solid rgba(58, 50, 43, 0.55);
+}
+
+/* Paper sticky note for daily quote */
+.sticky-note {
+  position: relative;
+  background-color: var(--paper-bg);
+  color: var(--paper-text);
+  border-radius: 16px;
+  box-shadow: var(--shadow-paper);
+  transform: rotate(-1deg);
+  transition: transform 300ms ease, box-shadow 300ms ease;
+}
+
+.sticky-note:hover {
+  transform: rotate(-0.4deg) translateY(-2px);
+  box-shadow: 0 16px 36px rgba(10, 7, 5, 0.52);
+}
+
+.sticky-note::before {
+  content: "";
+  position: absolute;
+  top: -10px;
+  left: 50%;
+  transform: translateX(-50%) rotate(-3deg);
+  width: 64px;
+  height: 19px;
+  background: linear-gradient(
+    90deg,
+    rgba(201, 114, 79, 0.48) 0%,
+    var(--paper-tape) 50%,
+    rgba(201, 114, 79, 0.46) 100%
+  );
+  border-radius: 2px;
+  box-shadow:
+    0 2px 5px rgba(10, 7, 5, 0.22),
+    inset 0 1px 0 rgba(255, 245, 232, 0.22);
+  pointer-events: none;
+}
+
+/* Subtle ticking pulse for countdown seconds */
+@keyframes seconds-tick {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.62;
+  }
+}
+
+.countdown-seconds-tick {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: seconds-tick 1s ease-in-out infinite;
+  }
+}
+
+/* Vinyl spin for lofi player */
+@keyframes vinyl-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.vinyl-spinning {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: vinyl-spin 5s linear infinite;
+  }
+}
+
+/* Mini equalizer bars for lofi player */
+@keyframes lofi-eq {
+  0%, 100% {
+    transform: scaleY(0.32);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
+.lofi-eq-1,
+.lofi-eq-2,
+.lofi-eq-3 {
+  transform-origin: bottom;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .lofi-eq-1 {
+    animation: lofi-eq 0.9s ease-in-out infinite;
+  }
+  .lofi-eq-2 {
+    animation: lofi-eq 0.72s ease-in-out infinite 0.22s;
+  }
+  .lofi-eq-3 {
+    animation: lofi-eq 1.05s ease-in-out infinite 0.4s;
+  }
+}
+
+/* Desk lamp breathing glow & gentle plant sway */
+@keyframes lamp-breathe {
+  0%, 100% {
+    opacity: 0.62;
+    transform: scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.04);
+  }
+}
+
+@keyframes plant-sway {
+  0%, 100% {
+    transform: rotate(-1.6deg);
+  }
+  50% {
+    transform: rotate(1.8deg);
+  }
+}
+
+.lamp-glow-breathe {
+  transform-origin: 42px 30px;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: lamp-breathe 6.5s ease-in-out infinite;
+  }
+}
+
+.plant-sway {
+  transform-origin: 42px 46px;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: plant-sway 8s ease-in-out infinite;
+  }
+}
+
+/* Ambient dust motes drifting in warm lamp light */
+.lofi-dust-layer {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.dust-mote {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, rgba(235, 180, 108, 0.7) 0%, rgba(224, 164, 88, 0) 72%);
+  opacity: 0;
+}
+
+@keyframes dust-drift {
+  0% {
+    transform: translate3d(0, 14px, 0) scale(0.8);
+    opacity: 0;
+  }
+  25% {
+    opacity: 0.42;
+  }
+  75% {
+    opacity: 0.26;
+  }
+  100% {
+    transform: translate3d(-18px, -42px, 0) scale(1.1);
+    opacity: 0;
+  }
+}
+
+.dust-mote-1 {
+  width: 5px;
+  height: 5px;
+  top: 20%;
+  right: 11%;
+}
+
+.dust-mote-2 {
+  width: 4px;
+  height: 4px;
+  top: 29%;
+  right: 17%;
+}
+
+.dust-mote-3 {
+  width: 6px;
+  height: 6px;
+  top: 15%;
+  right: 22%;
+}
+
+.dust-mote-4 {
+  width: 4px;
+  height: 4px;
+  top: 24%;
+  left: 9%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dust-mote-1 {
+    animation: dust-drift 13s ease-in-out infinite;
+  }
+  .dust-mote-2 {
+    animation: dust-drift 16s ease-in-out infinite 3.5s;
+  }
+  .dust-mote-3 {
+    animation: dust-drift 19s ease-in-out infinite 7s;
+  }
+  .dust-mote-4 {
+    animation: dust-drift 15s ease-in-out infinite 5s;
+  }
+}
+
+/* Smooth entrance for toasts and dropdowns */
+@keyframes cozy-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.cozy-toast-in {
+  @media (prefers-reduced-motion: no-preference) {
+    animation: cozy-pop-in 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+.cozy-dropdown-in {
+  transform-origin: top left;
+  @media (prefers-reduced-motion: no-preference) {
+    animation: cozy-pop-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+
+/* Tea steam animations */
+@keyframes steam-wisp {
+  0% {
+    transform: translateY(4px) scaleX(0.95);
+    opacity: 0;
+  }
+  30% {
+    opacity: 0.65;
+  }
+  70% {
+    opacity: 0.35;
+  }
+  100% {
+    transform: translateY(-13px) scaleX(1.12);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .steam-wisp-1 {
+    animation: steam-wisp 3.2s ease-in-out infinite;
+  }
+  .steam-wisp-2 {
+    animation: steam-wisp 3.8s ease-in-out infinite 0.9s;
+  }
+  .steam-wisp-3 {
+    animation: steam-wisp 3.5s ease-in-out infinite 1.7s;
+  }
+
+  .steam-intense .steam-wisp-1 {
+    animation-duration: 1.7s;
+  }
+  .steam-intense .steam-wisp-2 {
+    animation-duration: 2s;
+  }
+  .steam-intense .steam-wisp-3 {
+    animation-duration: 1.85s;
+  }
+}
+
+/* Balanced filter pills & stable scroll regions */
+.filter-pill-group {
+  display: flex;
+  flex-wrap: wrap;
+  flex-wrap: balance;
+}
+
+.scroll-region {
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+}
+
+/* Note reading view guardrails (if rendered inside app layout) */
+.note-reading-view {
+  max-width: 70ch;
+  line-height: 1.7;
+}
+
+/* Respect reduced motion for hover transforms & smooth scrolling */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .cozy-card-interactive:hover,
+  .cozy-note-card:hover,
+  .cozy-pomodoro-card:hover,
+  .sticky-note:hover {
+    transform: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .cozy-card,
+  .cozy-note-card,
+  .cozy-pomodoro-card,
+  .sticky-note,
+  .flip-tile {
+    border: 1px solid CanvasText;
+  }
 }

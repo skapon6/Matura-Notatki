@@ -11,24 +11,33 @@ interface CozyNotificationProps {
 export const CozyNotification: React.FC<CozyNotificationProps> = ({ notification, onClose }) => {
   if (!notification) return null;
 
+  const accentBorder =
+    notification.type === "success"
+      ? "border-[var(--accent-2)]/60"
+      : notification.type === "error"
+        ? "border-[var(--danger)]/60"
+        : "border-[var(--accent)]/50";
+
+  const dotColor =
+    notification.type === "success"
+      ? "bg-[var(--accent-2)]"
+      : notification.type === "error"
+        ? "bg-[var(--danger)]"
+        : "bg-[var(--accent)]";
+
   return (
-    <div className="fixed bottom-6 right-6 z-50 animate-slide-in">
-      <div className={`flex items-center gap-3.5 px-5 py-4 rounded-2xl border shadow-2xl backdrop-blur-md max-w-sm ${
-        notification.type === 'success'
-          ? 'bg-emerald-950/90 border-emerald-500/30 text-emerald-200'
-          : notification.type === 'error'
-          ? 'bg-red-950/90 border-red-500/30 text-red-200'
-          : 'bg-[#251b15]/95 border-amber-950/40 text-stone-200'
-      }`}>
-        <span className="text-xl">
-          {notification.type === 'success' ? '✨' : notification.type === 'error' ? '⚠️' : '☕'}
-        </span>
-        <p className="text-xs font-semibold leading-relaxed pr-2">
+    <div className="fixed bottom-6 right-6 z-50 max-w-sm cozy-toast-in" role="status" aria-live="polite">
+      <div
+        className={`cozy-glass flex items-center gap-3 px-4 py-3.5 rounded-[18px] border ${accentBorder} text-[var(--text)]`}
+      >
+        <span className={`w-2 h-2 rounded-full shrink-0 ${dotColor}`} aria-hidden="true" />
+        <p className="text-[13px] font-medium leading-relaxed pr-2">
           {notification.message}
         </p>
-        <button 
+        <button
           onClick={onClose}
-          className="text-stone-400 hover:text-stone-100 text-xs ml-auto font-bold focus:outline-none"
+          aria-label="Zamknij powiadomienie"
+          className="text-[var(--text-muted)] hover:text-[var(--text)] text-[13px] ml-auto px-1 cursor-pointer transition-colors"
         >
           ✕
         </button>

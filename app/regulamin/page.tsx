@@ -9,25 +9,27 @@ export default function RegulaminPage() {
   const currentTheme = getThemeClasses("library");
 
   return (
-    <div className={`min-h-screen flex flex-col ${currentTheme.bg} text-stone-200 font-sans p-6 sm:p-8 items-center`}>
-      <div className="max-w-3xl w-full bg-[#1f1915]/90 border border-amber-950/40 rounded-3xl p-6 sm:p-10 shadow-xl mt-8 flex flex-col gap-6">
+    <div className="relative min-h-dvh flex flex-col bg-[var(--bg)] text-[var(--text)] font-sans p-4 sm:p-8 items-center overflow-x-clip">
+      <div className="lofi-vignette" aria-hidden="true" />
+      <div className="lofi-grain" aria-hidden="true" />
+      <div className="cozy-card relative z-10 max-w-3xl w-full rounded-[24px] p-6 sm:p-10 mt-6 mb-10 flex flex-col gap-6">
 
         {/* Header */}
-        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-stone-800/60 pb-5 gap-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between border-b border-[var(--border)]/60 pb-5 gap-4">
           <div>
-            <h1 className="text-xl sm:text-2xl font-bold font-serif text-stone-100">Regulamin Serwisu</h1>
-            <p className="text-xs text-stone-400 mt-1">Zasady korzystania z platformy edukacyjnej</p>
+            <h1 className="text-2xl sm:text-3xl font-serif font-medium text-[var(--text)]">Regulamin Serwisu</h1>
+            <p className="text-[13px] text-[var(--text-muted)] mt-1">Zasady korzystania z platformy edukacyjnej</p>
           </div>
           <Link
             href="/"
-            className={`self-start sm:self-center text-xs px-3.5 py-1.5 rounded-xl border ${currentTheme.btnBorder} ${currentTheme.cardBg} ${currentTheme.subText} hover:text-stone-100 transition-all`}
+            className="self-start sm:self-center text-[13px] px-4 py-2 rounded-full bg-[var(--surface-2)] border border-[var(--border)]/70 text-[var(--text-muted)] hover:text-[var(--text)] hover:border-[var(--accent)]/40 transition-colors"
           >
             ← Wróć do kącika
           </Link>
         </div>
 
         {/* Content */}
-        <div className="text-xs sm:text-sm text-stone-300 space-y-6 leading-relaxed text-left font-sans">
+        <div className="text-[14px] text-[var(--text-muted)] space-y-6 leading-[1.7] text-left font-sans">
           <p className="italic text-stone-400">
             Ostatnia aktualizacja: 21 września 2026 r. Niniejszy regulamin określa zasady korzystania z platformy internetowej oferującej asystenta pisania rozprawek, bazę notatek oraz symulator matury ustnej z języka polskiego.
           </p>

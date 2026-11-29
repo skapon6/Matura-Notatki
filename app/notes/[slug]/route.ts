@@ -2,6 +2,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSupabaseServer } from '@/app/lib/supabaseServer';
 import { createClient } from '@supabase/supabase-js';
+import { escapeHtml } from '@/app/lib/security';
 
 export const dynamic = 'force-dynamic';
 
@@ -176,9 +177,19 @@ export async function GET(
       );
     }
 
-    // Tagi
+    // Tagi (escapowane przeciw XSS)
+    const safeTitle = escapeHtml(note.title);
+    const safeEra = escapeHtml(note.era || 'Język polski');
+    const safeDifficulty = escapeHtml(note.difficulty || 'Średni');
+    const safeReadTime = escapeHtml(note.read_time || 15);
+    const safeSlug = encodeURIComponent(slug);
+    const safeDescription =
+      typeof note.content === 'string' && note.content.length > 0
+        ? escapeHtml(note.content)
+        : `Kompleksowe opracowanie maturalne z epoki ${safeEra} zawierające motywy, konteksty i wzorce wypracowań.`;
+
     const chipsHtml = Array.isArray(note.chips) && note.chips.length > 0
-      ? note.chips.map((c: string) => `<span class="tag">#${c}</span>`).join(' ')
+      ? note.chips.map((c: string) => `<span class="tag">#${escapeHtml(c)}</span>`).join(' ')
       : `<span class="tag">#matura</span> <span class="tag">#język polski</span> <span class="tag">#lektura</span>`;
 
     // Czysty, profesjonalny szablon z kłódkami
@@ -188,9 +199,9 @@ export async function GET(
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${note.title} — Opracowanie Maturalne | Wiedza Szyta na Miarę</title>
-  <meta name="description" content="Kompleksowe opracowanie: ${note.title}. Epoka: ${note.era || 'Język polski'}. Motywy, konteksty, streszczenie i pytania do matury.">
-  <link rel="canonical" href="https://wiedzaszytanamiare.pl/notes/${slug}">
+  <title>${safeTitle} — Opracowanie Maturalne | Wiedza Szyta na Miarę</title>
+  <meta name="description" content="Kompleksowe opracowanie: ${safeTitle}. Epoka: ${safeEra}. Motywy, konteksty, streszczenie i pytania do matury.">
+  <link rel="canonical" href="https://wiedzaszytanamiare.pl/notes/${safeSlug}">
   <style>
     * { box-sizing: border-box; }
     body {
@@ -365,10 +376,10 @@ export async function GET(
 
   <div class="container">
     <div class="hero-card">
-      <span class="badge">📍 ${note.era || 'Język Polski'} • Czas: ${note.read_time || 15} min • Poziom: ${note.difficulty || 'Średni'}</span>
-      <h1>${note.title}</h1>
+      <span class="badge">📍 ${safeEra} • Czas: ${safeReadTime} min • Poziom: ${safeDifficulty}</span>
+      <h1>${safeTitle}</h1>
       <p class="subtitle">
-        ${typeof note.content === 'string' && note.content.length > 0 ? note.content : 'Kompleksowe opracowanie maturalne z epoki ' + (note.era || 'Język Polski') + ' zawierające motywy, konteksty i wzorce wypracowań.'}
+        ${safeDescription}
       </p>
       <div class="tags">${chipsHtml}</div>
     </div>
@@ -377,8 +388,8 @@ export async function GET(
       ${parsedSections.map(sec => `
         <div class="section-item">
           <div class="section-text">
-            <span class="section-title">${sec.title}</span>
-            ${sec.desc ? `<span class="section-desc">${sec.desc}</span>` : ''}
+            <span class="section-title">${escapeHtml(sec.title)}</span>
+            ${sec.desc ? `<span class="section-desc">${escapeHtml(sec.desc)}</span>` : ''}
           </div>
           <span class="lock-btn">🔒 Zablokowane</span>
         </div>
@@ -388,7 +399,7 @@ export async function GET(
     <div class="paywall-box">
       <div style="font-size: 34px; margin-bottom: 10px;">🔒</div>
       <h2 style="color: #f5f0eb; font-family: Georgia, serif; font-size: 25px; margin: 0 0 10px 0;">
-        Odblokuj całą notatkę z ${note.title}
+        Odblokuj całą notatkę z ${safeTitle}
       </h2>
       <p style="color: #a89f91; font-size: 14px; max-width: 520px; margin: 0 auto; line-height: 1.5;">
         Zaloguj się lub odblokuj pakiet dostępu, aby czytać pełne omówienia, analizy bohaterów, motywy oraz rozwiązywać quizy maturalne.

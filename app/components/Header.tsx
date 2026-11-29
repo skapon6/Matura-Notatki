@@ -21,7 +21,6 @@ interface HeaderProps {
 }
 
 export function Header({
-  currentTheme,
   user,
   profile,
   hasAccess,
@@ -76,89 +75,130 @@ export function Header({
   };
 
   return (
-    <header className={`border-b ${currentTheme.cardBorder} backdrop-blur-md sticky top-0 z-40 transition-colors duration-500`}>
-      <div className="px-4 sm:px-6 py-3 flex flex-col lg:flex-row items-center justify-between gap-3 lg:gap-4 w-full mx-auto max-w-[1800px]">
-
-        {/* --- STREFA LEWA --- */}
-        <div className="flex items-center justify-between w-full lg:w-auto gap-4">
+    <header className="sticky top-0 z-40 border-b border-[var(--border)]/50 cozy-header-glass transition-colors duration-300">
+      <div className="px-4 sm:px-6 py-3 flex flex-col lg:flex-row items-center justify-between gap-3 w-full mx-auto max-w-[1360px]">
+        {/* Strefa lewa: logo + nawigacja */}
+        <div className="flex items-center justify-between w-full lg:w-auto gap-5">
           <Link
             href="/"
             onClick={handleLogoClick}
-            className="flex items-center gap-2 select-none shrink-0 group cursor-pointer active:scale-95 transition-transform"
+            className="flex items-baseline gap-2 select-none shrink-0 group cursor-pointer"
           >
-            <span className="text-xl sm:text-2xl transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-3">📖</span>
-            <div className="flex flex-col text-left">
-              <h1 className="text-sm md:text-base font-bold tracking-wide bg-gradient-to-r from-amber-200 via-orange-300 to-amber-100 bg-clip-text text-transparent drop-shadow-sm group-hover:brightness-110 transition-all">
-                <span className="hidden sm:inline">Wiedza Szyta na Miarę</span>
-                <span className="inline sm:hidden tracking-widest">WSnM</span>
-              </h1>
-              <span className="hidden xl:block text-[9px] uppercase tracking-widest text-amber-500/60 font-semibold group-hover:text-amber-400/80 transition-colors">
-                Maturalny Kącik Spokoju
-              </span>
-            </div>
+            <span className="text-lg sm:text-xl font-serif font-medium tracking-tight text-[var(--text)] group-hover:text-[var(--accent)] transition-colors duration-200">
+              <span className="hidden sm:inline">Wiedza Szyta na Miarę</span>
+              <span className="inline sm:hidden">WSnM</span>
+            </span>
           </Link>
 
-          {/* Szybkie Akcje */}
-          <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+          <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
             <div className="relative" ref={navMenuRef}>
               <button
                 onClick={() => setIsNavMenuOpen(!isNavMenuOpen)}
-                className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-xl border ${currentTheme.btnBorder} ${currentTheme.cardBg} hover:scale-105 active:scale-95 transition-all text-xs sm:text-sm font-semibold text-stone-300 hover:text-stone-100 cursor-pointer`}
+                className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--border)]/70 hover:border-[var(--accent)]/40 active:scale-[0.98] transition-all duration-200 text-[13px] font-medium text-[var(--text)] cursor-pointer"
               >
-                <span>🧭</span>
-                <span className="hidden sm:inline">Nawigacja</span>
-                <svg className={`w-3 h-3 text-stone-500 transition-transform duration-200 ${isNavMenuOpen ? "rotate-180" : ""}`} fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M19 9l-7 7-7-7" />
+                <span>Menu</span>
+                <svg
+                  className={`w-3.5 h-3.5 text-[var(--text-muted)] transition-transform duration-200 ${isNavMenuOpen ? "rotate-180" : ""}`}
+                  fill="none"
+                  viewBox="0 0 24 24"
+                  stroke="currentColor"
+                  strokeWidth={1.75}
+                  aria-hidden="true"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M19 9l-7 7-7-7" />
                 </svg>
               </button>
 
               {isNavMenuOpen && (
-                <div className={`absolute right-0 lg:left-0 lg:right-auto mt-2 w-52 rounded-2xl border ${currentTheme.cardBorder} ${currentTheme.cardBg} p-2 shadow-xl z-50 animate-slide-in flex flex-col gap-1 backdrop-blur-lg`}>
-                  <div className="px-3 py-1.5 text-[10px] uppercase font-bold tracking-widest text-stone-500 border-b border-stone-800/40 mb-1">
-                    Szybka Nawigacja
+                <div className="cozy-glass cozy-dropdown-in fixed left-4 right-4 top-[58px] sm:absolute sm:left-0 sm:right-auto sm:top-auto sm:mt-2.5 sm:w-64 p-2 rounded-[20px] z-50 flex flex-col gap-0.5 !bg-[var(--surface)]/95">
+                  <div className="px-3 py-1.5 text-[13px] font-medium text-[var(--text-muted)]">
+                    Materiały
                   </div>
-                  
-                  <button onClick={() => { setIsNavMenuOpen(false); handlePremiumNavigation("/notes"); }} className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-stone-300 hover:text-amber-400 hover:bg-stone-900/40 transition-all text-left w-full cursor-pointer">
-                    <span>📚</span> Wszystkie Notatki
-                  </button>
-                  
-                  <button onClick={() => { setIsNavMenuOpen(false); handlePremiumNavigation("/postepy"); }} className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-stone-300 hover:text-amber-400 hover:bg-stone-900/40 transition-all text-left w-full group cursor-pointer">
-                    <div className="flex items-center gap-2.5"><span>📈</span><span>Moje Postępy</span></div>
-                    <span className={`text-[9px] px-1.5 py-0.5 rounded-full border ${hasAccess ? 'bg-emerald-950/50 border-emerald-900/60 text-emerald-400 font-semibold' : 'bg-stone-900/60 border-stone-800 text-stone-500'}`}>{hasAccess ? "Wejdź" : "Premium 🔒"}</span>
-                  </button>
-                  
-                  <button onClick={() => { setIsNavMenuOpen(false); handlePremiumNavigation("/fiszki"); }} className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-stone-300 hover:text-amber-400 hover:bg-stone-900/40 transition-all text-left w-full group cursor-pointer">
-                    <div className="flex items-center gap-2.5"><span>⚡</span><span>Szybkie Fiszki</span></div>
-                    <span className={`text-[9px] px-1.5 py-0.5 rounded-full border ${hasAccess ? 'bg-purple-950/50 border-purple-900/60 text-purple-300 font-semibold' : 'bg-stone-900/60 border-stone-800 text-stone-500'}`}>{hasAccess ? "Graj" : "Premium 🔒"}</span>
+
+                  <button
+                    onClick={() => {
+                      setIsNavMenuOpen(false);
+                      handlePremiumNavigation("/notes");
+                    }}
+                    className="flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium text-[var(--text)] hover:bg-[var(--surface-2)] active:scale-[0.98] transition-all duration-200 text-left w-full cursor-pointer"
+                  >
+                    <span>Wszystkie notatki</span>
                   </button>
 
-                  <button onClick={() => { setIsNavMenuOpen(false); handlePremiumNavigation("/mapa-mysli"); }} className="flex items-center justify-between px-3 py-2 rounded-xl text-xs font-medium text-stone-300 hover:text-amber-400 hover:bg-stone-900/40 transition-all text-left w-full group cursor-pointer">
-                    <div className="flex items-center gap-2.5"><span>🧠</span><span>Mapa Myśli</span></div>
-                    <span className={`text-[9px] px-1.5 py-0.5 rounded-full border ${hasAccess ? 'bg-amber-950/50 border-amber-900/60 text-amber-400 font-semibold' : 'bg-stone-900/60 border-stone-800 text-stone-500'}`}>{hasAccess ? "Wejdź" : "Premium 🔒"}</span>
+                  <button
+                    onClick={() => {
+                      setIsNavMenuOpen(false);
+                      handlePremiumNavigation("/postepy");
+                    }}
+                    className="flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium text-[var(--text)] hover:bg-[var(--surface-2)] active:scale-[0.98] transition-all duration-200 text-left w-full cursor-pointer"
+                  >
+                    <span>Moje postępy</span>
+                    {!hasAccess && <span className="text-[13px] text-[var(--text-muted)]">Premium</span>}
                   </button>
 
-                  <button onClick={() => { setIsNavMenuOpen(false); onOpenPersonalNotes(); }} className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-stone-300 hover:text-amber-400 hover:bg-stone-900/40 transition-all text-left w-full cursor-pointer">
-                    <span>⭐</span> Zapamiętane Cytaty
+                  <button
+                    onClick={() => {
+                      setIsNavMenuOpen(false);
+                      handlePremiumNavigation("/fiszki");
+                    }}
+                    className="flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium text-[var(--text)] hover:bg-[var(--surface-2)] active:scale-[0.98] transition-all duration-200 text-left w-full cursor-pointer"
+                  >
+                    <span>Fiszki</span>
+                    {!hasAccess && <span className="text-[13px] text-[var(--text-muted)]">Premium</span>}
                   </button>
-                  
-                  <div className="border-t border-stone-800/40 my-1" />
-                  
-                  <div className="px-3 py-1.5 text-[10px] uppercase font-bold tracking-widest text-purple-400">
-                    Wirtualna Nauka AI
+
+                  <button
+                    onClick={() => {
+                      setIsNavMenuOpen(false);
+                      handlePremiumNavigation("/mapa-mysli");
+                    }}
+                    className="flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium text-[var(--text)] hover:bg-[var(--surface-2)] active:scale-[0.98] transition-all duration-200 text-left w-full cursor-pointer"
+                  >
+                    <span>Mapa myśli</span>
+                    {!hasAccess && <span className="text-[13px] text-[var(--text-muted)]">Premium</span>}
+                  </button>
+
+                  <button
+                    onClick={() => {
+                      setIsNavMenuOpen(false);
+                      onOpenPersonalNotes();
+                    }}
+                    className="flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium text-[var(--text)] hover:bg-[var(--surface-2)] active:scale-[0.98] transition-all duration-200 text-left w-full cursor-pointer"
+                  >
+                    <span>Zapisane cytaty</span>
+                  </button>
+
+                  <div className="border-t border-[var(--border)]/60 my-1.5" />
+
+                  <div className="px-3 py-1.5 text-[13px] font-medium text-[var(--text-muted)]">
+                    Asystenci AI
                   </div>
-                  
-                  <button onClick={() => { setIsNavMenuOpen(false); handlePremiumNavigation("/ocenianie-rozprawek"); }} className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-stone-300 hover:text-purple-400 hover:bg-stone-900/40 transition-all text-left w-full cursor-pointer">
-                    <span>✍️</span> Edytor Rozprawek AI
+
+                  <button
+                    onClick={() => {
+                      setIsNavMenuOpen(false);
+                      handlePremiumNavigation("/ocenianie-rozprawek");
+                    }}
+                    className="flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium text-[var(--text)] hover:bg-[var(--surface-2)] active:scale-[0.98] transition-all duration-200 text-left w-full cursor-pointer"
+                  >
+                    <span>Edytor rozprawek</span>
+                    <span className="text-[13px] text-[var(--accent)]">1 tok.</span>
                   </button>
-                  
-                  <button onClick={() => { setIsNavMenuOpen(false); handlePremiumNavigation("/matura-ustna"); }} className="flex items-center gap-2.5 px-3 py-2 rounded-xl text-xs font-medium text-stone-300 hover:text-purple-400 hover:bg-stone-900/40 transition-all text-left w-full cursor-pointer">
-                    <span>🎙️</span> Matura Ustna AI
+
+                  <button
+                    onClick={() => {
+                      setIsNavMenuOpen(false);
+                      handlePremiumNavigation("/matura-ustna");
+                    }}
+                    className="flex items-center justify-between px-3 py-2 rounded-xl text-[13px] font-medium text-[var(--text)] hover:bg-[var(--surface-2)] active:scale-[0.98] transition-all duration-200 text-left w-full cursor-pointer"
+                  >
+                    <span>Matura ustna</span>
+                    <span className="text-[13px] text-[var(--accent)]">3 tok.</span>
                   </button>
                 </div>
               )}
             </div>
 
-            {/* Zwykły przycisk Ustawień (otwiera Klimat) */}
             <button
               onClick={() => {
                 if (typeof window !== "undefined") {
@@ -166,94 +206,119 @@ export function Header({
                 }
                 onOpenSettings("climate");
               }}
-              className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-xl border ${currentTheme.btnBorder} ${currentTheme.cardBg} hover:scale-105 active:scale-95 transition-all text-xs sm:text-sm font-medium ${currentTheme.subText} hover:text-stone-100 cursor-pointer`}
-              title="Ustawienia"
+              className="px-3 py-1.5 rounded-full hover:bg-[var(--surface)] active:scale-[0.98] transition-all duration-200 text-[13px] font-medium text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
+              title="Ustawienia i motyw"
             >
-              <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-              </svg>
-              <span className="hidden xl:inline">Ustawienia</span>
+              Ustawienia
             </button>
 
-            <button 
-              onClick={onOpenHelp} 
-              className={`flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1.5 rounded-xl border ${currentTheme.btnBorder} ${currentTheme.cardBg} hover:scale-105 active:scale-95 transition-all text-xs sm:text-sm font-medium ${currentTheme.subText} hover:text-stone-100 cursor-pointer shadow-sm`} 
+            <button
+              onClick={onOpenHelp}
+              className="px-3 py-1.5 rounded-full hover:bg-[var(--surface)] active:scale-[0.98] transition-all duration-200 text-[13px] font-medium text-[var(--text-muted)] hover:text-[var(--text)] cursor-pointer"
               title="Przewodnik po platformie"
             >
-              <span className="text-sm">💡</span>
-              <span className="hidden md:inline">Przewodnik</span>
+              Przewodnik
             </button>
           </div>
         </div>
 
-        {/* --- STREFA PRAWA --- */}
-        <div className="flex items-center justify-between lg:justify-end w-full lg:w-auto gap-3 lg:gap-4 border-t lg:border-t-0 border-stone-800/40 pt-3 lg:pt-0">
-          
-          {/* Lo-Fi Player */}
-          <div className={`flex items-center gap-1 sm:gap-1.5 px-2 py-1.5 sm:px-2.5 sm:py-1.5 rounded-xl border ${currentTheme.btnBorder} ${currentTheme.cardBg} transition-all duration-300 select-none shadow-md hover:border-amber-500/20 hover:bg-stone-900/30 hover:shadow-lg hover:shadow-amber-500/5`}>
-            <button onClick={handlePrevTrack} className="text-stone-400 hover:text-amber-400 p-1 rounded-xl hover:bg-stone-800/40 transition-colors cursor-pointer" title="Poprzedni utwór">
-              <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M12.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0019 16V8a1 1 0 00-1.6-.8l-5.334 4zM4.066 11.2a1 1 0 000 1.6l5.334 4A1 1 0 0011 16V8a1 1 0 00-1.6-.8l-5.334 4z" />
+        {/* Strefa prawa: Vinyl Lo-Fi widget + konto */}
+        <div className="flex items-center justify-between lg:justify-end w-full lg:w-auto gap-3 border-t lg:border-t-0 border-[var(--border)]/50 pt-2.5 lg:pt-0">
+          {/* Vinyl / Cassette Lo-Fi Player */}
+          <div className="flex items-center gap-1.5 pl-2 pr-2.5 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--border)]/65 shadow-sm select-none">
+            {/* Spinning vinyl icon */}
+            <svg
+              className={`w-6 h-6 shrink-0 ${lofiActive ? "vinyl-spinning" : ""}`}
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="10.5" fill="#181411" stroke="var(--border)" strokeWidth="1" />
+              <circle cx="12" cy="12" r="7.5" stroke="var(--text-muted)" strokeOpacity="0.22" strokeWidth="0.75" />
+              <circle cx="12" cy="12" r="5" stroke="var(--text-muted)" strokeOpacity="0.18" strokeWidth="0.75" />
+              <circle cx="12" cy="12" r="3.2" fill="var(--accent)" />
+              <circle cx="12" cy="12" r="1" fill="#1c1815" />
+            </svg>
+
+            <button
+              onClick={handlePrevTrack}
+              className="text-[var(--text-muted)] hover:text-[var(--text)] p-1 rounded-full active:scale-[0.95] transition-colors duration-200 cursor-pointer"
+              title="Poprzedni utwór"
+              aria-label="Poprzedni utwór"
+            >
+              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M15 19l-7-7 7-7" />
               </svg>
             </button>
-            
-            <button onClick={toggleLofi} className="flex items-center gap-1.5 px-2 py-1 sm:px-3 sm:py-1.5 rounded-xl bg-amber-500/10 hover:bg-amber-500/20 text-amber-500 hover:text-amber-400 border border-amber-500/20 transition-all font-semibold text-xs active:scale-95 cursor-pointer">
+
+            <button
+              onClick={toggleLofi}
+              className={`flex items-center gap-1.5 px-2.5 py-1 rounded-full transition-all duration-200 active:scale-[0.98] text-[13px] font-medium cursor-pointer ${
+                lofiActive
+                  ? "bg-[var(--accent-soft)] text-[var(--accent)]"
+                  : "text-[var(--text)] hover:bg-[var(--surface-2)]"
+              }`}
+              aria-label={lofiActive ? "Wstrzymaj muzykę lofi" : "Odtwórz muzykę lofi"}
+            >
               {lofiActive ? (
-                <svg className="w-4 h-4 sm:w-4 sm:h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <svg className="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <rect x="6" y="5" width="4" height="14" rx="1" />
+                  <rect x="14" y="5" width="4" height="14" rx="1" />
                 </svg>
               ) : (
-                <svg className="w-4 h-4 sm:w-4 sm:h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z" />
-                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                <svg className="w-3.5 h-3.5 shrink-0" fill="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+                  <path d="M8 5.14v14l11-7-11-7z" />
                 </svg>
               )}
-              <span className="text-[10px] sm:text-[11px] tracking-wide truncate max-w-[80px] md:max-w-[120px] xl:max-w-[150px]">
+              <span className="truncate max-w-[96px] md:max-w-[130px]">
                 {lofiTracks[currentTrackIndex].name}
               </span>
+              <span className="inline-flex items-end gap-[2px] h-3 ml-0.5" aria-hidden="true">
+                <span className={`w-[2px] rounded-full bg-current transition-all duration-300 ${lofiActive ? "lofi-eq-1 h-3" : "h-1 opacity-40"}`} />
+                <span className={`w-[2px] rounded-full bg-current transition-all duration-300 ${lofiActive ? "lofi-eq-2 h-3" : "h-1.5 opacity-40"}`} />
+                <span className={`w-[2px] rounded-full bg-current transition-all duration-300 ${lofiActive ? "lofi-eq-3 h-3" : "h-1 opacity-40"}`} />
+              </span>
             </button>
-            
-            <button onClick={handleNextTrack} className="text-stone-400 hover:text-amber-400 p-1 rounded-xl hover:bg-stone-800/40 transition-colors cursor-pointer" title="Następny utwór">
-              <svg className="w-4 h-4 sm:w-5 sm:h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2.5} d="M11.934 12.8a1 1 0 000-1.6l-5.334-4A1 1 0 005 8v8a1 1 0 001.6.8l5.334-4zM19.934 12.8a1 1 0 000-1.6l-5.334-4A1 1 0 0013 8v8a1 1 0 001.6.8l5.334-4z" />
+
+            <button
+              onClick={handleNextTrack}
+              className="text-[var(--text-muted)] hover:text-[var(--text)] p-1 rounded-full active:scale-[0.95] transition-colors duration-200 cursor-pointer"
+              title="Następny utwór"
+              aria-label="Następny utwór"
+            >
+              <svg className="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                <path strokeLinecap="round" strokeLinejoin="round" d="M9 5l7 7-7 7" />
               </svg>
             </button>
-            
-            {/* Suwak głośności */}
-            <div className="hidden md:flex items-center gap-1.5 sm:gap-2 ml-1 border-l border-stone-800/80 pl-2 sm:pl-3">
-              <svg className="w-4 h-4 text-stone-500" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M9.383 3.076A1 1 0 0110 4v12a1 1 0 01-1.707.707L4.586 12H3a1 1 0 01-1-1V9a1 1 0 011-1h1.586l3.707-3.707a1 1 0 011.09-.217z" clipRule="evenodd" />
-              </svg>
-              <input 
-                type="range" 
-                min="0" 
-                max="1" 
-                step="0.05" 
-                value={lofiVolume} 
+
+            <div className="hidden md:flex items-center ml-1 border-l border-[var(--border)]/70 pl-2">
+              <input
+                type="range"
+                min="0"
+                max="1"
+                step="0.05"
+                value={lofiVolume}
                 onChange={(e) => handleVolumeChange(parseFloat(e.target.value))}
-                className="w-12 lg:w-16 xl:w-20 h-1 bg-stone-850 rounded-lg appearance-none cursor-pointer accent-amber-500 focus:outline-none"
-                style={{ WebkitAppearance: "none" }}
+                aria-label="Głośność muzyki w tle"
+                className="w-14 h-1 rounded-full cursor-pointer accent-[var(--accent)]"
               />
             </div>
           </div>
-          
-          {/* Panel Użytkownika */}
+
+          {/* Konto użytkownika */}
           <div className="flex items-center gap-2 shrink-0">
             {user && (
               <button
                 onClick={onOpenTokens}
-                className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border border-purple-900/30 bg-purple-950/20 text-purple-300 hover:bg-purple-900/30 active:scale-95 transition-all text-xs font-bold cursor-pointer shadow-sm"
+                className="px-3 py-1.5 rounded-full bg-[var(--surface)] border border-[var(--border)]/65 hover:border-[var(--accent)]/50 active:scale-[0.98] transition-all duration-200 text-[13px] font-medium text-[var(--accent)] cursor-pointer"
                 title="Twoje tokeny AI. Kliknij, aby doładować."
               >
-                <span>🪙</span>
-                <span className="font-mono">{profile?.essay_credits ?? 0}</span>
+                {profile?.essay_credits ?? 0} tok.
               </button>
             )}
 
             {user ? (
-              <div className="flex items-center gap-2">
-                {/* 🎯 KLIKALNY KAFELEK PROFILU (Wymusza otwarcie na 'account') */}
+              <div className="flex items-center gap-1.5">
                 <button
                   onClick={() => {
                     if (typeof window !== "undefined") {
@@ -261,37 +326,34 @@ export function Header({
                     }
                     onOpenSettings("account");
                   }}
-                  className="hidden md:flex items-center gap-2 px-3 py-1.5 text-xs rounded-full bg-stone-900/70 border border-stone-800 hover:border-amber-500/40 hover:bg-stone-900 text-stone-300 hover:text-amber-200 transition-all cursor-pointer select-none active:scale-95 shadow-sm group"
-                  title="Kliknij, aby zmienić hasło lub zarządzać kontem"
+                  className="hidden md:flex items-center gap-1.5 px-3 py-1.5 text-[13px] rounded-full bg-[var(--surface)] border border-[var(--border)]/65 hover:border-[var(--accent)]/40 text-[var(--text)] active:scale-[0.98] transition-all duration-200 cursor-pointer select-none"
+                  title="Zarządzaj kontem"
                 >
-                  <span className="text-[11px] group-hover:scale-110 transition-transform">👤</span>
-                  <span className="font-medium">
-                    {user.email.split('@')[0]}
-                    <span className="text-stone-500 ml-1 font-normal">
-                      ({!hasAccess 
-                        ? 'Darmowy' 
-                        : profile?.subscription_status 
-                          ? (profile.subscription_status.charAt(0).toUpperCase() + profile.subscription_status.slice(1)) 
-                          : 'Premium'})
-                    </span>
+                  <span className="font-medium">{user.email.split("@")[0]}</span>
+                  <span className="text-[var(--text-muted)]">
+                    ·{" "}
+                    {!hasAccess
+                      ? "Darmowy"
+                      : profile?.subscription_status
+                        ? profile.subscription_status.charAt(0).toUpperCase() +
+                          profile.subscription_status.slice(1)
+                        : "Premium"}
                   </span>
                 </button>
 
                 <button
                   onClick={handleSignOut}
-                  className="px-2.5 py-1.5 sm:px-3 sm:py-1.5 rounded-xl text-[10px] sm:text-xs font-semibold border border-red-900/30 bg-red-950/20 text-red-400 hover:bg-red-900 hover:text-white transition-all whitespace-nowrap cursor-pointer active:scale-95"
+                  className="px-3 py-1.5 rounded-full text-[13px] font-medium text-[var(--text-muted)] hover:text-[var(--text)] hover:bg-[var(--surface)] active:scale-[0.98] transition-all duration-200 whitespace-nowrap cursor-pointer"
                 >
                   Wyloguj
                 </button>
               </div>
             ) : (
-              <div className={`hidden sm:flex items-center gap-2 px-3 py-1 text-xs rounded-full bg-stone-900/60 border ${currentTheme.cardBorder}`}>
-                <span className="text-[11px]">👤</span>
-                <span>Gość</span>
-              </div>
+              <span className="hidden sm:inline-block px-3 py-1 text-[13px] rounded-full bg-[var(--surface)] border border-[var(--border)]/65 text-[var(--text-muted)]">
+                Gość
+              </span>
             )}
           </div>
-
         </div>
       </div>
     </header>
