@@ -234,19 +234,35 @@ export default function OcenianieRozprawekPage() {
     setAnalysisResult(null);
     setActiveTab("write");
 
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), 150000); // 2,5 min bezpieczny limit
+
     try {
       const response = await fetch("/api/analyze-essay", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
         body: JSON.stringify({
           topic: selectedTopic,
           essayText: essayText,
         }),
       });
 
-      const data = await response.json();
-      if (!response.ok) {
-        throw new Error(data.error || "Wystąpił błąd podczas analizy.");
+      const rawText = await response.text();
+      let data: any = null;
+      try {
+        data = rawText ? JSON.parse(rawText) : null;
+      } catch {
+        data = null;
+      }
+
+      if (!response.ok || !data) {
+        throw new Error(
+          data?.error ||
+            (response.status === 504
+              ? "Serwer AI potrzebował zbyt dużo czasu na odpowiedź. Spróbuj ponownie za chwilę."
+              : "Wystąpił chwilowy błąd serwera podczas analizy. Spróbuj ponownie.")
+        );
       }
 
       setProfile((prev: any) => ({ ...prev, essay_credits: data.newCredits }));
@@ -261,8 +277,13 @@ export default function OcenianieRozprawekPage() {
     } catch (err: any) {
       console.error("Błąd analizy:", err);
       playSound("error");
-      triggerAlert(err.message || "Błąd serwera. Spróbuj ponownie.", "error");
+      if (err?.name === "AbortError") {
+        triggerAlert("Przekroczono czas oczekiwania na odpowiedź AI. Spróbuj ponownie — jeśli token został pobrany, wróci na konto.", "error");
+      } else {
+        triggerAlert(err.message || "Błąd serwera. Spróbuj ponownie.", "error");
+      }
     } finally {
+      clearTimeout(timeoutId);
       setIsAnalyzing(false);
     }
   };

@@ -8,6 +8,7 @@ const SOUND_PROFILE_KEY = "cozy_sound_profile";
 
 let audioCtx: AudioContext | null = null;
 let noiseBuffer: AudioBuffer | null = null;
+let unlockBound = false;
 
 const getAudioContext = (): AudioContext | null => {
   if (typeof window === "undefined") return null;
@@ -18,11 +19,28 @@ const getAudioContext = (): AudioContext | null => {
     if (!AudioCtx) return null;
     audioCtx = new AudioCtx();
   }
-  if (audioCtx.state === "suspended") {
-    audioCtx.resume().catch(() => {});
-  }
   return audioCtx;
 };
+
+// Odblokuj AudioContext przy pierwszym dotknięciu / wciśnięciu klawisza (ważne w Safari/iOS)
+const bindAudioUnlock = () => {
+  if (typeof window === "undefined" || unlockBound) return;
+  unlockBound = true;
+  const unlock = () => {
+    const ctx = getAudioContext();
+    if (ctx && ctx.state === "suspended") {
+      ctx.resume().catch(() => {});
+    }
+    window.removeEventListener("pointerdown", unlock);
+    window.removeEventListener("keydown", unlock);
+  };
+  window.addEventListener("pointerdown", unlock, { passive: true });
+  window.addEventListener("keydown", unlock, { passive: true });
+};
+
+if (typeof window !== "undefined") {
+  bindAudioUnlock();
+}
 
 const getNoiseBuffer = (ctx: AudioContext): AudioBuffer => {
   if (noiseBuffer && noiseBuffer.sampleRate === ctx.sampleRate) {
@@ -60,36 +78,36 @@ const playThockClick = (ctx: AudioContext, now: number) => {
   const osc = ctx.createOscillator();
   const bodyGain = ctx.createGain();
   osc.type = "triangle";
-  osc.frequency.setValueAtTime(240 * jitter, now);
-  osc.frequency.exponentialRampToValueAtTime(92 * jitter, now + 0.042);
+  osc.frequency.setValueAtTime(260 * jitter, now);
+  osc.frequency.exponentialRampToValueAtTime(98 * jitter, now + 0.045);
 
   bodyGain.gain.setValueAtTime(0.0001, now);
-  bodyGain.gain.linearRampToValueAtTime(0.18, now + 0.004);
-  bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.052);
+  bodyGain.gain.linearRampToValueAtTime(0.28, now + 0.004);
+  bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.055);
 
   osc.connect(bodyGain);
   bodyGain.connect(ctx.destination);
   osc.start(now);
-  osc.stop(now + 0.058);
+  osc.stop(now + 0.06);
 
   // 2. Krótki, przytłumiony dotyk klawisza (przefiltrowany szum)
   const noise = ctx.createBufferSource();
   noise.buffer = getNoiseBuffer(ctx);
   const filter = ctx.createBiquadFilter();
   filter.type = "bandpass";
-  filter.frequency.setValueAtTime(1150 * jitter, now);
-  filter.Q.setValueAtTime(1.4, now);
+  filter.frequency.setValueAtTime(1250 * jitter, now);
+  filter.Q.setValueAtTime(1.3, now);
 
   const noiseGain = ctx.createGain();
   noiseGain.gain.setValueAtTime(0.0001, now);
-  noiseGain.gain.linearRampToValueAtTime(0.065, now + 0.002);
-  noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.018);
+  noiseGain.gain.linearRampToValueAtTime(0.11, now + 0.002);
+  noiseGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.02);
 
   noise.connect(filter);
   filter.connect(noiseGain);
   noiseGain.connect(ctx.destination);
   noise.start(now);
-  noise.stop(now + 0.022);
+  noise.stop(now + 0.024);
 };
 
 // Delikatna kalimba / drewniana marimba
@@ -101,20 +119,20 @@ const playKalimbaClick = (ctx: AudioContext, now: number) => {
 
   osc.type = "sine";
   osc.frequency.setValueAtTime(520 * jitter, now);
-  osc.frequency.exponentialRampToValueAtTime(495 * jitter, now + 0.08);
+  osc.frequency.exponentialRampToValueAtTime(495 * jitter, now + 0.085);
 
   filter.type = "lowpass";
-  filter.frequency.setValueAtTime(1400, now);
+  filter.frequency.setValueAtTime(1500, now);
 
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.linearRampToValueAtTime(0.13, now + 0.005);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.095);
+  gain.gain.linearRampToValueAtTime(0.22, now + 0.005);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.1);
 
   osc.connect(filter);
   filter.connect(gain);
   gain.connect(ctx.destination);
   osc.start(now);
-  osc.stop(now + 0.1);
+  osc.stop(now + 0.11);
 };
 
 // Organiczne stuknięcie w kartkę / książkę
@@ -125,19 +143,19 @@ const playPaperClick = (ctx: AudioContext, now: number) => {
 
   const filter = ctx.createBiquadFilter();
   filter.type = "bandpass";
-  filter.frequency.setValueAtTime(820 * jitter, now);
+  filter.frequency.setValueAtTime(880 * jitter, now);
   filter.Q.setValueAtTime(0.9, now);
 
   const gain = ctx.createGain();
   gain.gain.setValueAtTime(0.0001, now);
-  gain.gain.linearRampToValueAtTime(0.11, now + 0.004);
-  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.036);
+  gain.gain.linearRampToValueAtTime(0.2, now + 0.004);
+  gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.038);
 
   noise.connect(filter);
   filter.connect(gain);
   gain.connect(ctx.destination);
   noise.start(now);
-  noise.stop(now + 0.04);
+  noise.stop(now + 0.042);
 };
 
 // Ciepły dwudźwięk sukcesu (kwinta w miękkim rejestrze)
@@ -152,13 +170,13 @@ const playSuccessChime = (ctx: AudioContext, now: number) => {
     osc.frequency.setValueAtTime(freq, start);
 
     gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.linearRampToValueAtTime(0.11, start + 0.01);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.24);
+    gain.gain.linearRampToValueAtTime(0.18, start + 0.01);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.25);
 
     osc.connect(gain);
     gain.connect(ctx.destination);
     osc.start(start);
-    osc.stop(start + 0.26);
+    osc.stop(start + 0.27);
   });
 };
 
@@ -175,18 +193,31 @@ const playSoftError = (ctx: AudioContext, now: number) => {
     osc.frequency.setValueAtTime(freq, start);
 
     filter.type = "lowpass";
-    filter.frequency.setValueAtTime(600, start);
+    filter.frequency.setValueAtTime(650, start);
 
     gain.gain.setValueAtTime(0.0001, start);
-    gain.gain.linearRampToValueAtTime(0.12, start + 0.008);
-    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.15);
+    gain.gain.linearRampToValueAtTime(0.2, start + 0.008);
+    gain.gain.exponentialRampToValueAtTime(0.0001, start + 0.16);
 
     osc.connect(filter);
     filter.connect(gain);
     gain.connect(ctx.destination);
     osc.start(start);
-    osc.stop(start + 0.16);
+    osc.stop(start + 0.17);
   });
+};
+
+const triggerSound = (ctx: AudioContext, type: SoundType, profile: SoundProfile) => {
+  const now = ctx.currentTime;
+  if (type === "click") {
+    if (profile === "kalimba") playKalimbaClick(ctx, now);
+    else if (profile === "paper") playPaperClick(ctx, now);
+    else playThockClick(ctx, now);
+  } else if (type === "success") {
+    playSuccessChime(ctx, now);
+  } else if (type === "error") {
+    playSoftError(ctx, now);
+  }
 };
 
 export const playSound = (type: SoundType, overrideProfile?: SoundProfile) => {
@@ -199,16 +230,13 @@ export const playSound = (type: SoundType, overrideProfile?: SoundProfile) => {
     const ctx = getAudioContext();
     if (!ctx) return;
 
-    const now = ctx.currentTime;
-
-    if (type === "click") {
-      if (profile === "kalimba") playKalimbaClick(ctx, now);
-      else if (profile === "paper") playPaperClick(ctx, now);
-      else playThockClick(ctx, now);
-    } else if (type === "success") {
-      playSuccessChime(ctx, now);
-    } else if (type === "error") {
-      playSoftError(ctx, now);
+    if (ctx.state === "suspended") {
+      ctx
+        .resume()
+        .then(() => triggerSound(ctx, type, profile))
+        .catch(() => {});
+    } else {
+      triggerSound(ctx, type, profile);
     }
   } catch (error) {
     console.warn("Odtwarzanie dźwięku pominięte:", error);
