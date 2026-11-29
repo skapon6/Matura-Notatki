@@ -18,6 +18,13 @@ export function escapeHtml(input: unknown): string {
  * Returns the canonical trusted application origin (never derived from untrusted request headers).
  */
 export function getTrustedAppOrigin(): string {
+  if (process.env.VERCEL_ENV === "preview") {
+    const previewHost = process.env.VERCEL_BRANCH_URL || process.env.VERCEL_URL;
+    if (previewHost) {
+      return `https://${previewHost}`;
+    }
+  }
+
   const raw = process.env.NEXT_PUBLIC_APP_URL || "https://wiedzaszytanamiare.pl";
   try {
     return new URL(raw).origin;
@@ -39,6 +46,17 @@ export function isTrustedOrigin(request: Request | NextRequest): boolean {
     "https://wiedzaszytanamiare.pl",
     "https://www.wiedzaszytanamiare.pl",
   ]);
+
+  // Allow official Vercel-assigned hostnames for this deployment (preview / production alias)
+  for (const host of [
+    process.env.VERCEL_URL,
+    process.env.VERCEL_BRANCH_URL,
+    process.env.VERCEL_PROJECT_PRODUCTION_URL,
+  ]) {
+    if (host) {
+      allowed.add(`https://${host}`);
+    }
+  }
 
   if (process.env.NODE_ENV !== "production") {
     allowed.add("http://localhost:3000");
